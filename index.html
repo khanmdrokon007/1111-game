@@ -13,6 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>কনবিনি ব্যবসা</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500;700;800&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=DotGothic16&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: lively shop-floor drill, readable at arm's length
@@ -27,7 +28,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 "Hind Siliguri","M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;user-select:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans Bengali","Hind Siliguri","M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;user-select:none}
 .app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
 #view{position:relative;flex:1;min-height:200px;overflow:hidden;touch-action:none}
 #view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -49,7 +50,7 @@ button:disabled{opacity:.38;cursor:default}
 .steps span{flex:1;text-align:center;padding:3px 2px;border-radius:8px;background:var(--card);color:var(--mute);border:1px solid var(--line);white-space:nowrap}
 .steps span.on{background:var(--hot);color:#fff;border-color:var(--hot);font-weight:800}
 .steps span.done{color:var(--ok)}
-.pos{background:var(--pos);border-radius:12px;padding:6px 12px;color:var(--lcd);font-family:"DotGothic16",monospace;box-shadow:inset 0 0 0 3px #08211f}
+.pos{background:var(--pos);border-radius:12px;padding:6px 12px;color:var(--lcd);font-family:"DotGothic16","Noto Sans Bengali",monospace;box-shadow:inset 0 0 0 3px #08211f}
 .pos .l1{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pos .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pos .big{font-size:26px;line-height:1.1;white-space:nowrap}
@@ -70,7 +71,7 @@ button:disabled{opacity:.38;cursor:default}
 .big-btn.light{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
 .big-btn.ready{animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 30%,transparent)}}
-.ask{background:var(--pos);color:var(--lcd);border-radius:12px;padding:8px;font-family:"DotGothic16",monospace;text-align:center;font-size:15px}
+.ask{background:var(--pos);color:var(--lcd);border-radius:12px;padding:8px;font-family:"DotGothic16","Noto Sans Bengali",monospace;text-align:center;font-size:15px}
 .drawer{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:light-dark(#2f3437,#0c0f10);padding:7px;border-radius:12px}
 .drawer button{background:light-dark(#454b4f,#1c2224);border-radius:8px;min-height:56px;display:flex;align-items:center;justify-content:center}
 .drawer button:active{filter:brightness(1.3)}
@@ -190,11 +191,12 @@ i.s{background:#2c5d8f}i.p{background:#2f9e6e}i.n{background:#e2412f}.legend{dis
 .ap.heat{background:#e67e22}.ap.cold{background:#5d6d7e}.ap-card.warm{border-color:#e67e22}.ap-warn.wm{background:#e67e22}
 .ap.sell{background:#1f9d55}.ap.id{background:#1d6fb8}.ap.no{background:#c0392b}
 .ap-id{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ap-id div{background:#eef4fb;border-radius:10px;padding:8px}.ap-id span{display:block;font-size:12px;color:#555}.ap-id b{font-size:20px}
+.backbtn{display:inline-block;border:2px solid #f4c430;background:#1d3557;color:#fff;font-weight:800;font-size:16px;border-radius:10px;padding:8px 16px;margin:4px 0 6px}
 .confirm{position:fixed;inset:0;z-index:20;background:rgba(10,16,28,.55);display:flex;align-items:center;justify-content:center;padding:18px}.confirm[hidden]{display:none}
 .cf-card{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(360px,100%);border:3px solid #e2412f;box-shadow:0 10px 30px rgba(0,0,0,.35)}.cf-card h3{margin:0 0 6px;font-size:22px}.cf-card p{margin:0 0 12px;font-size:14px}
 .stores{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}.stores button{flex:none;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:12px;font-weight:700;padding:6px 10px;white-space:nowrap}.stores button.on{background:#1d3557;color:#fff;border-color:#1d3557}.stores .newst{border-style:dashed;color:#1d3557}
 .term{background:#1b1f22;border-radius:16px;padding:6px;box-shadow:0 3px 0 #000}
-.scr{background:#eef2f5;color:#1b2430;border-radius:10px;overflow:hidden;font-family:"Hind Siliguri",system-ui,sans-serif}
+.scr{background:#eef2f5;color:#1b2430;border-radius:10px;overflow:hidden;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
 .sh{display:flex;justify-content:space-between;gap:6px;background:linear-gradient(#25426b,#1d3557);border-bottom:3px solid #f4c430;color:#fff;font-size:11px;font-weight:700;padding:4px 10px}
 .sb{padding:6px;display:flex;flex-direction:column;gap:5px}
 .lst{background:#fff;border:1px solid #c9d3dd;border-radius:6px;font-size:13px}
@@ -311,7 +313,7 @@ const moneyTexCache={};function moneyTex(key,url){if(moneyTexCache[key])return m
 const SKIN=["#f3d2b3","#e8b994","#c98d63","#8d5a3b","#f6dcc5"],HAIR=["#2b2420","#5a3a22","#9a9a9a","#c9a24a","#1c1c2a","#7a2f2f"],SHIRT=["#3f7fa6","#d1495b","#2f9e6e","#e9a21b","#6b5ca5","#444"];
 const MODES={easy:{f:3,leave:false,name:"Easy"},normal:{f:2,leave:true,name:"Normal"},hard:{f:1,leave:true,name:"Hard"}};
 const METHOD_NAME={cash:"Cash",ic:"IC Card",qr:"QR Pay"};const METHOD_BN={cash:"নগদ",ic:"IC কার্ড",qr:"QR পেমেন্ট"};
-const yen=n=>"৳"+n.toLocaleString("ja-JP");
+const yen=n=>(n<0?"-":"")+"৳"+Math.abs(Math.round(n)).toLocaleString("en-IN");
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const TOP=.98; // counter-top height
 let G=null,last=performance.now(),ac=null,uid=0;
@@ -469,7 +471,7 @@ wall(1.5,-.4,1.6,1.45,1.1);
 const tobWall=new THREE.Group();tobWall.position.set(0,0,1.93);S.add(tobWall);PARTS.tobacco=tobWall;
 {const bk=box(2.2,1,.12,M(0x2b2f33));bk.position.set(0,1.75,0);tobWall.add(bk);
  TOB.forEach((t,i)=>{const col=i%10,row=Math.floor(i/10);
-  const c=document.createElement("canvas");c.width=64;c.height=96;const x=c.getContext("2d");x.fillStyle=t.col;x.fillRect(0,0,64,96);x.fillStyle=t.col==="#ffffff"?"#c0392b":"#fff";x.fillRect(0,0,64,22);x.fillStyle="#111";x.font="bold 34px 'Hind Siliguri',sans-serif";x.textAlign="center";x.fillText(toBn(String(t.n)),32,70);
+  const c=document.createElement("canvas");c.width=64;c.height=96;const x=c.getContext("2d");x.fillStyle=t.col;x.fillRect(0,0,64,96);x.fillStyle=t.col==="#ffffff"?"#c0392b":"#fff";x.fillRect(0,0,64,22);x.fillStyle="#111";x.font="bold 34px 'Noto Sans Bengali','Hind Siliguri',sans-serif";x.textAlign="center";x.fillText(toBn(String(t.n)),32,70);
   const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const pkM=new THREE.MeshStandardMaterial({map:tx});
   const p=new THREE.Mesh(new THREE.BoxGeometry(.13,.2,.04),[M(t.col),M(t.col),M(t.col),M(t.col),M(t.col),pkM]);p.rotation.y=Math.PI;p.position.set(.9-col*.2,1.45+row*.27,-.08);tobWall.add(p)});}
 const pl1=new THREE.PointLight(0xffffff,.35,9);pl1.position.set(0,2.5,-4);S.add(pl1);
@@ -974,7 +976,7 @@ const DLG={
  sGreet:["আসসালামু আলাইকুম! স্বাগতম!","স্বাগতম 11/11-এ!","আসুন আসুন, ভেতরে আসুন!"],sThanks:["ধন্যবাদ, আবার আসবেন!","ভালো থাকবেন!","আল্লাহ হাফেজ!"],
  sFloor:["তাকগুলো গুছিয়ে দিই","এই জায়গাটা মুছে দিই","নতুন মাল সাজাচ্ছি","সামনের সারি ঠিক করি"],sMgr:["সব ঠিকঠাক চলছে, বস","আজ বিক্রি ভালো হচ্ছে!","স্টকটা একবার দেখে নিই"]};
 const BUB=[];let lastGreet=0,lastIdle=0;
-function bubbleTex(text,staff){const c=document.createElement("canvas");c.width=512;c.height=176;const x=c.getContext("2d");x.font="700 40px 'Hind Siliguri',sans-serif";
+function bubbleTex(text,staff){const c=document.createElement("canvas");c.width=512;c.height=176;const x=c.getContext("2d");x.font="700 40px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
  const words=text.split(" "),lines=[""];words.forEach(w=>{const t=(lines[lines.length-1]+" "+w).trim();if(x.measureText(t).width>440&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t});lines.length=Math.min(2,lines.length);
  const w=Math.min(500,Math.max(...lines.map(l=>x.measureText(l).width))+44),h=lines.length*48+28,l=(512-w)/2,r=22;
  x.fillStyle=staff?"#fff7d6":"#ffffff";x.strokeStyle=staff?"#f4c430":"#1d3557";x.lineWidth=5;x.beginPath();x.moveTo(l+r,4);x.arcTo(l+w,4,l+w,4+h,r);x.arcTo(l+w,4+h,l,4+h,r);x.lineTo(270,4+h);x.lineTo(256,4+h+26);x.lineTo(240,4+h);x.arcTo(l,4+h,l,4,r);x.arcTo(l,4,l+w,4,r);x.closePath();x.fill();x.stroke();
@@ -1196,7 +1198,7 @@ function dayEnd(){
 }
 function guide(){
  if(!ST.land&&ST.stores.length>1)return `নতুন দোকান <b>${ST.sname}</b>! প্রথমে জমি বাছুন, তারপর দোকান বানান, পণ্য কিনুন আর স্টাফ নিয়োগ দিন। আপনি যে দোকানে কাজ করবেন না, সেটা স্টাফ চালাবে (স্টাফ না থাকলে বন্ধ থাকবে, কিন্তু ভাড়া দিতে হবে)।`;
- if(!ST.land)return "স্বাগতম, মালিক! আপনার হাতে আছে <b>৳100,000</b>। এখান থেকেই শুরু হবে \"11/11\"। প্রথমে দোকানের জন্য একটা <b>জমি</b> ভাড়া নিন। জায়গা অনুযায়ী ভাড়া আর গ্রাহকের সংখ্যা বদলায়।";
+ if(!ST.land)return "স্বাগতম, মালিক! আপনার হাতে আছে <b>৳1,00,000</b>। এখান থেকেই শুরু হবে \"11/11\"। প্রথমে দোকানের জন্য একটা <b>জমি</b> ভাড়া নিন। জায়গা অনুযায়ী ভাড়া আর গ্রাহকের সংখ্যা বদলায়।";
  if(!ST.up.build)return "চমৎকার জায়গা! এবার <b>দোকান নির্মাণ</b>। কাউন্টার, ক্যাশ রেজিস্টার আর একটা তাক বানানো হবে।";
  const stocked=Object.keys(CATS).some(c=>ST.stock[c]>0);
  if(!stocked)return "দোকান তৈরি! কিন্তু পণ্য না থাকলে বিক্রি হবে না। <b>Stock</b> থেকে ওনিগিরি আর স্ন্যাকস কিনে আনুন। অবিক্রীত পণ্য পরের দিনও থাকবে।";
@@ -1213,7 +1215,7 @@ function hub(tab){
  if(tab)hubTab=tab;if(LIVEHUB&&!(G&&G.M))LIVEHUB=false;if(LIVEHUB){applyParts();applyDesign()}else G={story:true,M:null,n:0,idx:0,score:0,angry:0,phase:"over",hand:[],lines:[],atReg:false,active:null,c:{id:0,items:[],total:0,pay:[],payAmt:0,maxP:1,p:1,t:0,mood:0,method:"cash",tobDone:true}};if(!LIVEHUB){applyParts();applyDesign();setNight(false)}
  let h=`<div class="hubhead"><b>11/11</b><span>Slot ${SAVE.slice(-1)}</span><span>দিন ${ST.sameDay||ST.mid||LIVEHUB?ST.day:ST.day+1}</span><span>🏪 ${ST.sname}</span>${ST.loan?`<span>🏦 ঋণ <b>${yen(ST.loan)}</b> <button class="repay" data-repay="1" ${ST.money>0?"":"disabled"}>Repay</button></span>`:""}<span>নগদ <b>${yen(ST.money)}</b></span><span>সুনাম ${ST.rep}</span>${ST.land?`<span>${WEATHER[ST.weather].ic} ${SEASONS[seasonOf(ST.day+1)]}</span><span>🏆 ${RANKS[rankIdx()][1]}</span>`:""}</div>${ST.mid||LIVEHUB?`<div class="stores"><button class="newst" data-newstore="mid">＋ New Store</button></div>`:!ST.sameDay&&(ST.stores.length>1||ST.up.build)?storesBar():""}${HUBMSG?`<div class="gift">${HUBMSG}</div>`:""}${ST.up.build&&outCats().length?`<div class="outbox"><b>⚠ স্টক শেষ</b>${outCats().map(c=>`<div>・<b>${CATS[c].name}</b> <small>(${catItems(c)})</small></div>`).join("")}<small>Stock থেকে এখনই কিনুন, নইলে গ্রাহক খালি হাতে ফিরে যাবেন।</small></div>`:""}
  <div class="sv"><div class="svf">SV</div><p>${guide()}</p></div>`;
- if(!ST.land){h+=`<h2>জমি বাছাই করুন</h2>`+LANDS.map(l=>`<div class="row"><div><b>${l.name}</b> <small>ভাড়া ${yen(l.rent)}/দিন</small><br><small>${l.desc}</small></div><button class="buy" data-land="${l.id}" ${ST.money<l.price?"disabled":""}>${yen(l.price)}</button></div>`).join("")}
+ if(!ST.land){h+=`<button class="backbtn" data-hub="menu">◀ Back</button><h2>জমি বাছাই করুন</h2>`+LANDS.map(l=>`<div class="row"><div><b>${l.name}</b> <small>ভাড়া ${yen(l.rent)}/দিন</small><br><small>${l.desc}</small></div><button class="buy" data-land="${l.id}" ${ST.money<l.price?"disabled":""}>${yen(l.price)}</button></div>`).join("")}
  else if(!ST.up.build){const u=UPG.build;h+=`<h2>দোকান বানান</h2><div class="row"><div><b>${u.name}</b><br><small>${u.desc}</small></div><button class="buy" data-up="build" ${ST.money<u.price?"disabled":""}>${yen(u.price)}</button></div>`}
  else{
   const staffOpen=true;
@@ -1229,7 +1231,7 @@ function hub(tab){
   const stocked=Object.keys(CATS).some(c=>ST.stock[c]>0);
   h+=missionList()+(ST.mid||LIVEHUB?`<div class="openbox mid"><div><small>⏸ দিন ${ST.day}${LIVEHUB?(G.night?" 🌙":""):(ST.mid.night?" 🌙":"")} চলছে</small><br>বাকি গ্রাহক ${LIVEHUB?Math.max(0,G.n-G.idx):Math.max(0,ST.mid.n-ST.mid.idx)} জন ・ কেনাকাটা শেষ করে দোকানে ফিরে যান</div><button class="big-btn green" data-hub="resume">▶ Back to Store</button></div>`:`<div class="openbox"><div><small>আজকের পরিকল্পনা ・ ${WEATHER[ST.weather].ic} ${WEATHER[ST.weather].bn}</small><br>গ্রাহক প্রায় ${customersToday()} জন ・ ভাড়া ${yen(rentToday())}${ST.staff.length?` ・ বেতন ${yen(wages())}`:""}</div><button class="big-btn" data-hub="open" ${stocked?"":"disabled"}>${ST.sameDay?(ST.sameDay.night?"🌙 Open Tonight":"☀️ Open Today"):"☀️ Open Day Shift"}</button>${ST.sameDay?"":`<button class="big-btn dark" data-hub="opennight" ${stocked?"":"disabled"}>🌙 Open Night Shift</button>`}</div><p class="note">রাতের শিফট: গ্রাহক কম (৭৫%), কমবয়সী আর মাতাল গ্রাহক বেশি। রাতে ৩ জন কাজ করে (দুই রেজিস্টারে ১ জন করে, ১ জন তাকে), শুধু তাদের বেতন ×১.২৫।</p>`);
  }
- h+=`<button class="link" data-hub="menu">Title Screen</button>`;
+ h+=`<button class="big-btn light" data-hub="menu" style="margin-top:12px">◀ Title Screen</button>`;
  $("sheet").innerHTML=h;$("ov").hidden=false;HUBMSG="";
 }
 let HUBMSG="";
@@ -1526,7 +1528,7 @@ const DESIGN={floor:{beige:["বেইজ",0,0xdcd6ca],gray:["ধূসর",3000
  deco:{plants:["টবের গাছ",4000],posters:["পোস্টার",3000],banner:["SALE ব্যানার",2500],balloons:["বেলুন",2000]}};
 const DECO={};
 {const g=new THREE.Group();S.add(g);DECO.plants=g;[[-4.2,-.6],[-4.2,-2.9],[1.8,-.9],[4.2,-1.2]].forEach(([x,z])=>{const pot=new THREE.Mesh(new THREE.CylinderGeometry(.18,.14,.32,16),M(0x9b5a3c));pot.position.set(x,.16,z);g.add(pot);for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),M(0x3f8f4a));l.position.set(x+(Math.random()-.5)*.25,.5+Math.random()*.35,z+(Math.random()-.5)*.25);g.add(l)}});
- const p=new THREE.Group();S.add(p);DECO.posters=p;[["🍙 নতুন!","#f4c430",-2.5],["🥤 ঠান্ডা পানীয়","#5fa8d3",1.5],["🍱 আজকের বেন্তো","#e2412f",3.4]].forEach(([t,col,x])=>{const c=document.createElement("canvas");c.width=256;c.height=128;const k=c.getContext("2d");k.fillStyle=col;k.fillRect(0,0,256,128);k.fillStyle="#fff";k.font="bold 34px 'Hind Siliguri',sans-serif";k.textAlign="center";k.textBaseline="middle";k.fillText(t,128,64);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),new THREE.MeshBasicMaterial({map:tx}));m.position.set(x,1.9,-8.53);p.add(m)});
+ const p=new THREE.Group();S.add(p);DECO.posters=p;[["🍙 নতুন!","#f4c430",-2.5],["🥤 ঠান্ডা পানীয়","#5fa8d3",1.5],["🍱 আজকের বেন্তো","#e2412f",3.4]].forEach(([t,col,x])=>{const c=document.createElement("canvas");c.width=256;c.height=128;const k=c.getContext("2d");k.fillStyle=col;k.fillRect(0,0,256,128);k.fillStyle="#fff";k.font="bold 34px 'Noto Sans Bengali','Hind Siliguri',sans-serif";k.textAlign="center";k.textBaseline="middle";k.fillText(t,128,64);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),new THREE.MeshBasicMaterial({map:tx}));m.position.set(x,1.9,-8.53);p.add(m)});
  const b=new THREE.Group();S.add(b);DECO.banner=b;{const c=document.createElement("canvas");c.width=512;c.height=96;const k=c.getContext("2d");k.fillStyle="#e2412f";k.fillRect(0,0,512,96);k.fillStyle="#fff";k.font="900 60px sans-serif";k.textAlign="center";k.textBaseline="middle";k.fillText("SALE 11/11",256,50);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;[[-.9,-4.5],[-2.9,-4.5]].forEach(([x,z])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.26),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.set(x,2.45,z);m.rotation.y=Math.PI/2;b.add(m)})}
  const bl=new THREE.Group();S.add(bl);DECO.balloons=bl;[[-4.3,-1.0],[-4.3,-2.2]].forEach(([x,z])=>[0xe2412f,0xf4c430,0x5fa8d3].forEach((col,i)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.14,14,12),M(col,{roughness:.3}));s.scale.y=1.2;s.position.set(x,1.95+i*.12,z+(i-1)*.18);bl.add(s);const st=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.9,4),M(0x666666));st.position.set(x,1.4,z+(i-1)*.1);bl.add(st)}));
  Object.values(DECO).forEach(g=>g.visible=false)}
@@ -1632,7 +1634,7 @@ function mgrModel(){if(!ST||!ST.staff||!ST.staff.length)return null;const id=rol
 function mgrNear(){const m=mgrModel();if(!m)return false;return Math.hypot(m.grp.position.x-P.x,m.grp.position.z-P.z)<1.9}
 const talking=()=>G&&G.talkMgr&&!$("confirm").hidden;
 function nameSprite(name,mgr){const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");
- const txt=(mgr?"👔 ":"")+name;x.font="700 54px 'Hind Siliguri',sans-serif";const w=Math.min(500,x.measureText(txt).width+48);
+ const txt=(mgr?"👔 ":"")+name;x.font="700 54px 'Noto Sans Bengali','Hind Siliguri',sans-serif";const w=Math.min(500,x.measureText(txt).width+48);
  x.fillStyle=mgr?"rgba(244,196,48,.95)":"rgba(29,53,87,.88)";const r=30,l=(512-w)/2;x.beginPath();x.moveTo(l+r,14);x.arcTo(l+w,14,l+w,114,r);x.arcTo(l+w,114,l,114,r);x.arcTo(l,114,l,14,r);x.arcTo(l,14,l+w,14,r);x.fill();
  x.fillStyle=mgr?"#1d3557":"#fff";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,256,66);
  const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));sp.scale.set(.8,.2,1);sp.renderOrder=999;return sp}
@@ -1976,18 +1978,18 @@ function modeBtns(){const d={easy:["green","ধীরগতি, গ্রাহ�
 /* creator mode: secret, tap the 11/11 logo on the title screen 7 times */
 let logoTaps=0,logoT=0;
 function creatorPanel(){const el=$("confirm");el.className="confirm";
- el.innerHTML=`<div class="cf-card creator"><h3>🛠️ Creator Mode</h3><p>শুধু আপনার জন্য। ৳500,000 দিয়ে শুরু করুন, বা পুরনো সেভে ৳500,000 যোগ করুন।</p>
+ el.innerHTML=`<div class="cf-card creator"><h3>🛠️ Creator Mode</h3><p>শুধু আপনার জন্য। ৳5,00,000 দিয়ে শুরু করুন, বা পুরনো সেভে ৳5,00,000 যোগ করুন।</p>
  ${Array.from({length:SLOTS_N},(_,x)=>{const n=x+1,sv=peekSlot(n),has=sv&&sv.land;return `<div class="cr-row"><b>Slot ${n}</b><small>${has?`দিন ${sv.day} ・ ${yen(sv.money)}`:"খালি"}</small><button class="big-btn green" data-cr="new" data-n="${n}">New ৳500k</button>${has?`<button class="big-btn" data-cr="add" data-n="${n}">+৳500k</button>`:""}</div>`}).join("")}
  <button class="big-btn light" data-cr="close">Close</button></div>`;
  el.hidden=false;sOk();
  el.onclick=e=>{const b=e.target.closest("[data-cr]");if(!b){if(e.target===el)el.hidden=true;return}const n=+b.dataset.n,k=b.dataset.cr;
   if(k==="close"){el.hidden=true;return}
   if(k==="add"){const sv=peekSlot(n);sv.money+=500000;try{localStorage.setItem(slotKey(n),JSON.stringify(sv))}catch(e){}sOk();return creatorPanel()}
-  const go=()=>{SAVE=slotKey(n);ST=newST();ST.money=500000;ST.creator=true;HUBMSG="🛠️ Creator Mode: ৳500,000 দিয়ে শুরু";saveST();el.hidden=true;hub("stock")};
+  const go=()=>{SAVE=slotKey(n);ST=newST();ST.money=500000;ST.creator=true;HUBMSG="🛠️ Creator Mode: ৳5,00,000 দিয়ে শুরু";saveST();el.hidden=true;hub("stock")};
   const sv=peekSlot(n);if(sv&&(sv.land||sv.day>0))return askConfirm("আপনি কি নিশ্চিত?",`Slot ${n} এর সেভ (দিন ${sv.day}, ${yen(sv.money)}) মুছে Creator গেম শুরু হবে।`,"Yes, overwrite",go,true);go()}}
 function intro(){if(LIVEHUB){LIVEHUB=false;PAUSED=false}
  $("sheet").innerHTML=`<div class="logo" id="logoTap">11/11</div><h1>কনবিনি<br><em>ব্যবসার গল্প</em></h1>
- <div style="color:var(--mute)">৳100,000 দিয়ে শুরু করুন: জমি ভাড়া নিন, দোকান বানান, পণ্য কিনুন, বিক্রি করুন, স্টাফ নিয়োগ দিয়ে ব্যবসা বড় করুন।</div>
+ <div style="color:var(--mute)">৳1,00,000 দিয়ে শুরু করুন: জমি ভাড়া নিন, দোকান বানান, পণ্য কিনুন, বিক্রি করুন, স্টাফ নিয়োগ দিয়ে ব্যবসা বড় করুন।</div>
  <div class="slots">${Array.from({length:SLOTS_N},(_,x)=>{const n=x+1,sv=peekSlot(n),L=sv&&sv.land&&LANDS.find(l=>l.id===sv.land);
   return `<div class="slot"><div class="sl-h"><b>Slot ${n}</b>${sv&&sv.land?`<span>দিন ${sv.day}${sv.mid?" (চলছে)":""} ・ ${yen(sv.money)} ・ ${sv.stores&&sv.stores.length>1?sv.stores.length+"টি দোকান":L?L.name:""}${sv.bankrupt?" ・ দেউলিয়া":""}</span>`:`<span>খালি</span>`}</div>
   <div class="sl-b">${sv&&sv.land?`<button class="big-btn green" data-slot="${n}" data-sa="cont">Continue</button>`:""}<button class="big-btn ${sv&&sv.land?"light":""}" data-slot="${n}" data-sa="new">${sv&&sv.land?"New Game":"Start New"}</button>${sv?`<button class="big-btn light del" data-slot="${n}" data-sa="del">Delete</button>`:""}</div></div>`}).join("")}</div>
