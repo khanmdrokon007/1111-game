@@ -286,7 +286,7 @@ i.s{background:#2c5d8f}i.p{background:#2f9e6e}i.n{background:#e2412f}.legend{dis
  </div>
  <div class="pos-wrap">
   <div class="term"><div class="scr">
-   <div class="sh"><button id="leaveReg">← Shop Floor</button><span>11/11　রেজি ০১　দায়িত্বে ROKON</span><span id="clock"></span></div>
+   <div class="sh"><button id="leaveReg">← Shop Floor</button><span>11/11　রেজি <b id="regNo">০১</b>　দায়িত্বে ROKON</span><span id="clock"></span></div>
    <div class="sb" id="scrBody"></div>
   </div></div>
   <div id="drawerBox"></div>
@@ -544,6 +544,11 @@ const winM=new THREE.MeshStandardMaterial({color:0x222,emissive:0x000000});
  const p=box(.05,.12,.006,M(0x333));p.position.set(.08,.08,.091);micro.add(p);}
 // bag area mat
 const bagMat=box(.36,.004,.3,M(0xe2ddd2));bagMat.position.set(.36,TOP+.002,-.06);S.add(bagMat);
+// checkout station: moves to register 2 when the owner bills there; a static copy stays at register 1
+const STN=new THREE.Group();S.add(STN);const R1DUMMY=new THREE.Group();R1DUMMY.add(scanner.clone(),tray.clone());R1DUMMY.visible=false;S.add(R1DUMMY);[scanner,tray,micro,bagMat].forEach(o=>STN.add(o));
+const W=(x,y,z)=>new THREE.Vector3(x+STN.position.x,y,z);
+const two=()=>!!(story()&&ST&&ST.up&&ST.up.reg2);
+function applyStn(){const on=!!(G&&G.stn===1&&two());{const e=document.getElementById("regNo");if(e)e.textContent=on?"০২":"০১"}STN.position.x=on?-1.1:0;R1DUMMY.visible=on;PARTS.reg2.children.forEach(m=>m.visible=!on)}
 
 /* ---------- textures ---------- */
 const texCache={};
@@ -784,11 +789,11 @@ function makeCustomerData(i){
  special(cc);seasonalItem(cc);makeReq(cc);return cc;
 }
 function startCheckout(n){
- G.active=n;G.c=n.c;Cust=n.m;G.takeover=null;G.ageFreeze=false;G.reqPop=false;G.reqAck=false;
+ G.stn=n.state==="reg2"&&two()?1:0;applyStn();G.active=n;G.c=n.c;Cust=n.m;G.takeover=null;G.ageFreeze=false;G.reqPop=false;G.reqAck=false;
  Object.assign(G,{phase:"arrive",ask:null,entry:"",hand:[],inDrawer:false,tab:"cash",paid:false,microState:null,wait:false,cashObjs:[],changeObjs:[],payObj:null,bagCount:0,lines:[],flash:""});
  sceneObjs.length=0;const bk=n.bk;G.basket=bk;n.onCounter=true;Cust.reach(1);
  say(G.atReg?pick(LINES[0]):"শুনছেন? কেউ আছেন!");render();
- moveTo(bk,new THREE.Vector3(-.31,TOP,-.03),.45,.06,()=>{Cust.reach(0);if(n.parcel&&n.parcel.parent===bk){bk.remove(n.parcel);S.add(n.parcel);n.parcel.position.set(-.62,TOP+.005,-.36);n.parcel.rotation.set(0,.2,0);G.parcelObj=n.parcel;n.parcel=null}G.phase="scan";if(n.c.req&&reqLine(n.c)){say(reqLine(n.c));G.reqPop=true;G.reqAck=false;tone(988,.12,"sine",.07)}render()});
+ moveTo(bk,W(-.31,TOP,-.03),.45,.06,()=>{Cust.reach(0);if(n.parcel&&n.parcel.parent===bk){bk.remove(n.parcel);S.add(n.parcel);n.parcel.position.copy(W(-.62,TOP+.005,-.36));n.parcel.rotation.set(0,.2,0);G.parcelObj=n.parcel;n.parcel=null}G.phase="scan";if(n.c.req&&reqLine(n.c)){say(reqLine(n.c));G.reqPop=true;G.reqAck=false;tone(988,.12,"sine",.07)}render()});
 }
 function endCheckout(paid){if(paid)SFX.print();if(G.parcelObj){kill(G.parcelObj);G.parcelObj=null}
  const n=G.active;if(!n)return;n.paid=paid;
@@ -796,8 +801,8 @@ function endCheckout(paid){if(paid)SFX.print();if(G.parcelObj){kill(G.parcelObj)
  if(G.story){const c=n.c;giveBack(c.items.filter(it=>it.id!==99&&(!paid||it.voided)));if(c.tob&&!c.tobRefused&&!c.items.some(it=>it.shape==="tobacco"))ST.stock.tobacco++}
  if(!paid)sceneObjs.forEach(o=>kill(o));
  sceneObjs.length=0;
- const bk=n.bk;moveTo(bk,new THREE.Vector3(-.31,TOP-.4,.2),.4,0,()=>kill(bk));
- setTimeout(()=>{npcLeave(n,objs);G.active=null;
+ const bk=n.bk;moveTo(bk,W(-.31,TOP-.4,.2),.4,0,()=>kill(bk));
+ setTimeout(()=>{npcLeave(n,objs);G.active=null;if(G.r2===n)G.r2=null;
   if(!G.story&&((G.M.leave&&G.angry>=3)||G.viol>=2)){G.phase="over";setTimeout(end,1200)}else if(!checkDayEnd())setIdle()},700);
 }
 const sold=()=>G.c.items.filter(x=>x.done&&!x.voided);
@@ -806,15 +811,15 @@ function addLine(it){G.lines.push({name:it.name,p:it.p,f:it.f})}
 function scanItem(it){
  it.done=true;
  S.attach(it.obj);const slot=BAGSLOTS[G.bagCount++%BAGSLOTS.length];track(it.obj);
- moveTo(it.obj,new THREE.Vector3(.02,TOP+.05,.16),.22,.08,()=>{sBeep();laserM.opacity=1;setTimeout(()=>laserM.opacity=.25,140);addLine(it);render();
-  moveTo(it.obj,new THREE.Vector3(slot[0],TOP+.004,slot[1]),.22,.06)});
+ moveTo(it.obj,W(.02,TOP+.05,.16),.22,.08,()=>{sBeep();laserM.opacity=1;setTimeout(()=>laserM.opacity=.25,140);addLine(it);render();
+  moveTo(it.obj,W(slot[0],TOP+.004,slot[1]),.22,.06)});
  if(it.f==="a"){if(!ageAuto(it))G.ask={type:"age",item:it}}
  else if(it.f==="w"){const c=G.c;if(c.warmPick!=null){if(c.warmPick)startMicro(it);flash(c.warmPick?"🔥 আগের মতোই গরম করা হচ্ছে":"আগের মতোই গরম করা হবে না",0)}else G.ask={type:"warm",item:it,asked:false}}
  render();
 }
 function voidItem(it){
  it.voided=true;G.lines.push({name:"বাতিল "+it.name,p:-it.p,v:1});
- moveTo(it.obj,new THREE.Vector3(0,TOP+.25,-.6),.4,.05,()=>{kill(it.obj)});
+ moveTo(it.obj,W(0,TOP+.25,-.6),.4,.05,()=>{kill(it.obj)});
 }
 function flash(t,bad){G.flash=t;G.flashBad=bad;const id=G.c.id;setTimeout(()=>{if(G.c.id===id&&G.flash===t){G.flash="";render()}},2600)}
 function violation(){G.viol++;if(G.story&&DS){DS.fineLog=DS.fineLog||{minor:0,insp:0};DS.fineLog[G.c.type==="inspector"?"insp":"minor"]++}G.combo=0;G.score=Math.max(0,G.score-150);sErr();if(G.c.type==="inspector"){if(G.story){ST.money-=30000;DS.fines+=30000;ST.rep=Math.max(0,ST.rep-10)}flash("🚨 উনি পরিদর্শক ছিলেন! অপ্রাপ্তবয়স্ককে বিক্রি: জরিমানা ৳30,000",1);return}if(G.story){ST.money-=10000;DS.fines+=10000;ST.rep=Math.max(0,ST.rep-5);flash("⚠ অপ্রাপ্তবয়স্ককে বিক্রি: জরিমানা ৳10,000・সুনাম −5",1)}else flash("⚠ অপ্রাপ্তবয়স্ককে বিক্রি −150 (কম বয়সী মনে হলে আইডি দেখুন)",1)}
@@ -848,20 +853,20 @@ function warmDo(yes){const c=G.c,it=G.ask.item,asked=G.ask.asked;G.ask=null;c.wa
 function tobPick(n){const c=G.c;
  if(n!==c.tob){mistake(`না, ${c.tob} নম্বরটা চেয়েছি`);render();return}
  const tb=TOB[n-1],it={id:50,name:`সিগারেট ${n} নং`,e:"🚬",p:tb.p,f:"a",shape:"tobacco",col:tb.col,done:true};c.items.push(it);c.tobDone=true;
- const o=makeProduct(it);it.obj=o;o.position.set(.22,TOP+.02,.14);S.add(o);track(o);
+ const o=makeProduct(it);it.obj=o;o.position.copy(W(.22,TOP+.02,.14));S.add(o);track(o);
  const slot=BAGSLOTS[G.bagCount++%BAGSLOTS.length];
- moveTo(o,new THREE.Vector3(.02,TOP+.05,.16),.25,.03,()=>{sBeep();addLine(it);render();moveTo(o,new THREE.Vector3(slot[0],TOP+.004,slot[1]),.22,.06)});
+ moveTo(o,W(.02,TOP+.05,.16),.25,.03,()=>{sBeep();addLine(it);render();moveTo(o,W(slot[0],TOP+.004,slot[1]),.22,.06)});
  G.ask=null;if(!ageAuto(it))G.ask={type:"age",item:it};render()}
 function tobRefuse(){const c=G.c;G.ask=null;c.tobDone=true;c.tobRefused=true;if(G.story)ST.stock.tobacco++;
  if(c.minor){say("…আচ্ছা");goodCall()}else{mistake("বিক্রি করবেন না কেন!");c.p=Math.max(0,c.p-3)}render()}
 function startMicro(it){
  const ms=G.microState&&!G.microState.taken?G.microState:(G.microState={left:5,done:false,taken:false,items:[]});
  ms.left=Math.max(ms.left,5);ms.done=false;ms.items.push(it);
- moveTo(it.obj,new THREE.Vector3(.36,TOP+.1,.3),.35,.08,()=>{it.obj.visible=false});
+ moveTo(it.obj,W(.36,TOP+.1,.3),.35,.08,()=>{it.obj.visible=false});
  tone(500,.15,"sine",.06);humOn();
 }
 function takeOut(){const ms=G.microState;ms.taken=true;sKey();say("ধন্যবাদ");
- ms.items.forEach(it=>{it.obj.visible=true;moveTo(it.obj,new THREE.Vector3(.3,TOP+.06,.05),.35,.08)});render();tryFinish()}
+ ms.items.forEach(it=>{it.obj.visible=true;moveTo(it.obj,W(.3,TOP+.06,.05),.35,.08)});render();tryFinish()}
 function pressTotal(){const c=G.c;
  if(!c.tobDone){mistake(`সিগারেট ভুলে গেছেন! ${c.tob} নম্বর!`);render();return}
  if(!svcCheckTotal()){render();return}
@@ -870,7 +875,7 @@ function pressTotal(){const c=G.c;
 function bagAnswer(){setTimeout(()=>{if(G&&G.c&&G.c.wantBag)SFX.bag()},500);
  const c=G.c;G.wait=true;render();
  if(c.wantBag){say("হ্যাঁ, দিন");const bi={id:99,name:"প্লাস্টিক ব্যাগ",e:"🛍️",p:3,f:"",shape:"bag",col:"#ffffff",done:true};c.items.push(bi);c.total+=3;addLine(bi);
-  const o=track(makeProduct(bi));o.position.set(.5,TOP,.05);S.add(o)}
+  const o=track(makeProduct(bi));o.position.copy(W(.5,TOP,.05));S.add(o)}
  else say("লাগবে না");
  later(700,()=>{Cust.reach(1);
   if(c.method==="cash"){c.pay=makePay(c.total);c.payAmt=c.pay.reduce((a,b)=>a+b,0);say("এই নিন (টাকা রাখল)");
@@ -999,7 +1004,7 @@ function npcArrived(n){
    if(n.stops.length)npcGo(n,n.stops[0]);else{while(n.shown<n.c.items.length)n.c.items[n.shown++].obj.visible=true;if(n.thief){n.state="sneak";n.path=route([n.m.grp.position.x,n.m.grp.position.z],DOOR_IN).concat([DOOR_OUT]);startAlarm(n)}else if(!n.c.items.length&&!n.c.req.parcel&&!n.c.req.bill)emptyLeave(n);else{n.state="queue";joinQueue(n)}}};
  }
  else if(n.state==="queue"){const g=n.m.grp;if(n.qi===0){g.rotation.y=0;n.atFront=true}else g.rotation.y=Math.atan2(QUEUE[0][0]-g.position.x,QUEUE[0][1]-g.position.z)}
- else if(n.state==="reg2"){n.m.grp.rotation.y=0;n.staffT=crewSpeed(roles().reg2);n.m.reach(1)}
+ else if(n.state==="reg2"){n.m.grp.rotation.y=0;n.atR2=true}
  else if(n.state==="leave"){n.gone=true}
  else if(n.state==="sneak"){thiefEscaped(n)}
  else if(n.state==="seek"){n.m.grp.rotation.y=0;n.asking=true;tone(988,.12,"sine",.07);showJob()}
@@ -1036,17 +1041,22 @@ function updateNpcs(dt){soundState();updBubbles(dt);staffIdle();
  doorOpen+=((near?1:0)-doorOpen)*Math.min(1,dt*5);doorL.position.z=-2.05-doorOpen*.8;doorR.position.z=-1.15+doorOpen*.8;
  // spawning
  if(G&&G.M&&G.phase!=="over"&&G.spawned<G.n&&npcs.length<Math.min(10,G.rush?8:4+Math.floor(G.n/10))&&performance.now()>G.nextSpawn){spawnNpc();maybeRush();const base=G.story?Math.max(2.8,13-G.n*.3):(7+Math.random()*7)*(G.M.f===3?1.3:G.M.f===2?1:.75);G.nextSpawn=performance.now()+1000*(G.rush>0?(G.rush--,1.3):base*(.7+Math.random()*.6))}
- // front customer starts checkout
- const RL=story()&&ST.up?roles():{reg1:[],reg2:[]},f=queue[0],r2=story()&&ST.up&&ST.up.reg2&&RL.reg2.length>0;
- if(r2&&G.M&&G.phase!=="over"&&!G.r2){
-  const cand=queue.find((n,i)=>n!==G.active&&n.state==="queue"&&n.staffT==null&&(i>=1||(!G.atReg&&!RL.reg1.length)));
-  if(cand){queue.splice(queue.indexOf(cand),1);updateQueue();cand.state="reg2";cand.atFront=false;cand.wait=0;cand.onWait=null;G.r2=cand;npcGo(cand,R2)}
+ // front customer starts checkout (owner can bill at either register)
+ const RL=story()&&ST.up?roles():{reg1:[],reg2:[]},f=queue[0],own2=two()&&G&&G.atReg&&G.stn===1,own1=!!(G&&G.atReg&&!own2),r2=two()&&(RL.reg2.length>0||own2);
+ if(r2&&G.M&&G.phase!=="over"&&!G.r2&&!(own2&&G.active)){
+  const cand=queue.find((n,i)=>n!==G.active&&n.state==="queue"&&n.staffT==null&&(i>=1||own2||(!own1&&!RL.reg1.length)));
+  if(cand){queue.splice(queue.indexOf(cand),1);updateQueue();cand.state="reg2";cand.atFront=false;cand.atR2=false;cand.wait=0;cand.onWait=null;G.r2=cand;npcGo(cand,R2)}
  }
- for(const n of npcs)if(n.state==="reg2"&&n.staffT!=null){n.staffT-=dt;if(n.staffT<=0){n.staffT=null;n.m.reach(0);G.r2=null;staffServe(n)}}
- if(f&&f.atFront&&G&&G.M&&!G.active&&G.phase!=="over"){
+ if(G&&G.M&&G.phase!=="over")for(const n of npcs)if(n.state==="reg2"&&n.atR2&&n!==G.active){
+  if(own2){if(n.staffT!=null){n.staffT=null;n.m.reach(0);flashHUD("আপনি স্টাফের কাছ থেকে বিল নিলেন")}if(!G.active)startCheckout(n)}
+  else if(n.staffT!=null){n.staffT-=dt;if(n.staffT<=0){n.staffT=null;n.m.reach(0);G.r2=null;staffServe(n)}}
+  else if(RL.reg2.length){n.staffT=crewSpeed(RL.reg2);n.m.reach(1)}
+  else if(!G.active&&!G.atReg)startCheckout(n);
+ }
+ if(f&&f.atFront&&f!==G.active&&G&&G.M&&G.phase!=="over"){
   if(f.staffT!=null){f.staffT-=dt;if(f.staffT<=0){f.staffT=null;f.m.reach(0);staffServe(f)}}
-  else if(story()&&RL.reg1.length&&!G.atReg){f.staffT=staffSpeed();f.m.reach(1)}
-  else if(r2&&!G.atReg){}
+  else if(story()&&RL.reg1.length&&!own1){f.staffT=staffSpeed();f.m.reach(1)}
+  else if(G.active||own2||(r2&&!G.atReg)){}
   else startCheckout(f);
  }
  staffTick(dt);
@@ -1063,7 +1073,7 @@ function movePlayer(dt){
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz;
  if(l>.15){stepT-=dt*Math.min(1,l);if(stepT<=0){stepT=.42;SFX.footstep()}}else stepT=0;
 }
-const nearReg=()=>P.x>-.9&&P.x<1&&P.z>.36&&P.z<1.6;
+const nearReg=()=>P.x>(two()?-2.2:-.9)&&P.x<1&&P.z>.36&&P.z<1.6;
 let drag=null;
 R.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId,moved:false};try{R.domElement.setPointerCapture(e.pointerId)}catch(_){}});
 R.domElement.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
@@ -1087,14 +1097,15 @@ function pickAt(e){
  J.addEventListener("pointermove",e=>{if(e.pointerId===id)upd(e)});
  const end=e=>{if(e.pointerId!==id)return;id=null;joy={x:0,y:0};K.style.transform=""};J.addEventListener("pointerup",end);J.addEventListener("pointercancel",end);}
 function setMode(on){
- G.atReg=on;document.querySelector(".app").classList.toggle("walk",!on);
- if(!on){P.x=.55;P.z=1.5;P.yaw=0;P.pitch=-.28;
+ if(on)G.stn=G.active?G.stn||0:(two()&&P.x<-.55?1:0);
+ G.atReg=on;applyStn();document.querySelector(".app").classList.toggle("walk",!on);
+ if(!on){P.x=G.stn===1&&two()?-1.35:.55;P.z=1.5;P.yaw=0;P.pitch=-.28;
   // owner leaves mid-checkout: a free staff member takes over
-  if(G.story&&G.active&&G.phase!=="over"&&G.phase!=="between"&&roles().reg1.length>0){G.takeover=staffSpeed()*.7;flashHUD("👤 স্টাফ আপনার জায়গায় বিল করছেন")}}
+  if(G.story&&G.active&&G.phase!=="over"&&G.phase!=="between"&&(roles().reg1.length+roles().reg2.length)>0){G.takeover=staffSpeed()*.7;flashHUD("👤 স্টাফ আপনার জায়গায় বিল করছেন")}}
  else{camP.copy(C.position);camL.copy(C.position).add(new THREE.Vector3(-Math.sin(P.yaw),0,-Math.cos(P.yaw)));
   // owner steps in: take back from staff at register 1
   if(G.takeover!=null){G.takeover=null;flashHUD("আপনি আবার বিল করছেন")}
-  const f=queue[0];if(f&&f.staffT!=null&&f.state==="queue"){f.staffT=null;f.m.reach(0);flashHUD("আপনি স্টাফের কাছ থেকে বিল নিলেন")}
+  const f=queue[0];if(G.stn!==1&&f&&f.staffT!=null&&f.state==="queue"){f.staffT=null;f.m.reach(0);flashHUD("আপনি স্টাফের কাছ থেকে বিল নিলেন")}
   if(G.active&&G.phase!=="over")say("স্বাগতম!");sKey()}
  render();
 }
@@ -1273,11 +1284,11 @@ function updateStatus(dt){
  stT-=dt;if(stT>0)return;stT=.3;
  const staffN=G.story&&ST?ST.staff.length:0;
  let r1;
- if(G.active){const c=G.c,sub=c.items.filter(x=>x.done&&!x.voided).reduce((a,b)=>a+b.p,0);
+ if(G.active&&G.active.state!=="reg2"){const c=G.c,sub=c.items.filter(x=>x.done&&!x.voided).reduce((a,b)=>a+b.p,0);
   r1=G.takeover!=null?`👤 স্টাফ বিল করছেন (আর ~${Math.ceil(G.takeover)} সেকেন্ড)`:G.atReg?`🧑‍💼 আপনি বিল করছেন ・ ${yen(sub)}`:`<b class="bad">🔔 গ্রাহক অপেক্ষায়! (ধৈর্য ${Math.round(c.p/c.maxP*100)}%)</b>`}
  else{const f=queue[0];r1=f&&f.staffT!=null?`👤 স্টাফ বিল করছেন (আর ~${Math.ceil(f.staffT)} সেকেন্ড)`:f?"গ্রাহক কাউন্টারে আসছেন…":"খালি"}
  const rows=[`<div><span>রেজি ১</span>${r1}</div>`];
- if(G.story&&ST&&ST.up.reg2){const r=npcs.find(n=>n.state==="reg2");rows.push(`<div><span>রেজি ২</span>${!roles().reg2.length?"স্টাফ নেই (২য় স্টাফ লাগবে)":r?(r.staffT!=null?`👤 স্টাফ বিল করছেন (~${Math.ceil(r.staffT)} সে.)`:"গ্রাহক আসছেন…"):"খালি"}</div>`)}
+ if(G.story&&ST&&ST.up.reg2){const r=npcs.find(n=>n.state==="reg2");rows.push(`<div><span>রেজি ২</span>${G.active&&G.active.state==="reg2"?(G.takeover!=null?`👤 স্টাফ বিল করছেন (~${Math.ceil(G.takeover)} সে.)`:G.atReg?"🧑‍💼 আপনি বিল করছেন":`<b class="bad">🔔 গ্রাহক অপেক্ষায়!</b>`):G.atReg&&G.stn===1?"🧑‍💼 আপনি আছেন ・ গ্রাহকের অপেক্ষায়":!roles().reg2.length?"স্টাফ নেই (২য় স্টাফ লাগবে)":r?(r.staffT!=null?`👤 স্টাফ বিল করছেন (~${Math.ceil(r.staffT)} সে.)`:"গ্রাহক আসছেন…"):"খালি"}</div>`)}
  const shopping=npcs.filter(n=>n.state==="shop").length;
  rows.push(`<div><span>দোকানে</span>${shopping} জন কেনাকাটা ・ লাইনে ${queue.length} জন</div>`);
  rows.push(`<div><span>আজ</span>${G.story&&DS?`বিক্রি ${yen(DS.sales)} ・ `:""}বাকি গ্রাহক ${Math.max(0,G.n-G.idx)} জন</div>`);
@@ -1293,7 +1304,7 @@ function updateStatus(dt){
 let staffModel=null;
 function staffFinishActive(){
  const n=G.active;if(!n)return;const c=n.c;svcAuto(c);G.takeover=null;G.ask=null;G.wait=false;
- c.items.forEach(it=>{if(!it.done&&it.obj){it.done=true;S.attach(it.obj);track(it.obj);const sl=BAGSLOTS[G.bagCount++%BAGSLOTS.length];it.obj.position.set(sl[0],TOP+.004,sl[1]);it.obj.rotation.set(0,0,0)}
+ c.items.forEach(it=>{if(!it.done&&it.obj){it.done=true;S.attach(it.obj);track(it.obj);const sl=BAGSLOTS[G.bagCount++%BAGSLOTS.length];it.obj.position.copy(W(sl[0],TOP+.004,sl[1]));it.obj.rotation.set(0,0,0)}
   if(it.f==="a"&&c.minor&&!it.voided){it.voided=true;if(it.obj)it.obj.visible=false}});
  if(c.tob&&!c.tobDone){c.tobDone=true;c.tobRefused=true;if(G.story)ST.stock.tobacco++}
  if(G.microState){G.microState.items.forEach(it=>it.obj.visible=true);G.microState=null}
@@ -1307,11 +1318,14 @@ function nightCrew(staff){const s=staff||[],pool=s.slice(5);for(const id of s){i
 function rolesOf(staff,lv,up,night){const s=staff||[],two=!!(up&&up.reg2);let mgr=null,best=-1;s.forEach(id=>{const l=((lv||{})[id]||{lv:1}).lv;if(l>best){best=l;mgr=id}});
  if(night){const c=nightCrew(s);return two?{reg1:c.slice(0,1),reg2:c.slice(1,2),floor:c.slice(2),mgr,night:true}:{reg1:c.slice(0,2),reg2:[],floor:c.slice(2),mgr,night:true}}
  return two?{reg1:[s[0],s[2]].filter(Boolean),reg2:[s[1],s[3]].filter(Boolean),floor:s.slice(4),mgr}:{reg1:s.slice(0,2),reg2:[],floor:s.slice(2),mgr}}
-const roles=()=>rolesOf(ST.staff,ST.staffLv,ST.up,!!(G&&G.night&&G.M));
+const roles=()=>{const R=rolesOf(ST.staff,ST.staffLv,ST.up,!!(G&&G.night&&G.M));
+ // owner on one register: if the other one has nobody, a cashier moves there
+ if(G&&G.M&&G.atReg&&ST.up&&ST.up.reg2){if(G.stn===1){if(!R.reg1.length&&R.reg2.length){R.reg1=R.reg2;R.reg2=[]}}else if(!R.reg2.length&&R.reg1.length){R.reg2=R.reg1;R.reg1=[]}}
+ return R};
 const nightWages=st=>Math.round(nightCrew(st.staff).reduce((a,id)=>a+2000+SRANK[Math.min(6,((st.staffLv||{})[id]||{lv:1}).lv)-1][1],0)*1.25);
 function roleName(id,R){R=R||roles();const N=rolesOf(ST.staff,ST.staffLv,ST.up,true),nn=N.reg1.includes(id)?"রেজি ১":N.reg2.includes(id)?"রেজি ২":N.floor.includes(id)?"তাক":"";return (R.mgr===id?"👔 ম্যানেজার ・ ":"")+"☀️ "+(R.reg1.includes(id)?"রেজি ১":R.reg2.includes(id)?"রেজি ২":"তাক সাজানো ও পরিষ্কার")+(nn?" ・ 🌙 রাতে "+nn:" ・ 🌙 রাতে ছুটি")}
 function crewSpeed(ids){if(!ids.length)return 99;const sp=ids.map(id=>staffSec(id)).sort((a,b)=>a-b);return sp[0]/(1+.4*(ids.length-1))}
-function staffSpeed(){return crewSpeed(roles().reg1)}
+function staffSpeed(){const R=roles();return crewSpeed(R.reg1.length?R.reg1:R.reg2)}
 function staffServe(n){
  svcAuto(n.c);const total=n.c.items.reduce((a,b)=>a+b.p,0);
  n.c.total=total;ST.money+=total;DS.sales+=total;DS.served++;DS.staffServed++;ST.rep+=1;G.idx++;G.served++;
@@ -1618,8 +1632,8 @@ function staffTick(dt){
  const t=performance.now()/1000;
  staffModels.forEach(m=>{const id=m.sid,g=m.grp;let p,walk=false,ry=Math.PI;
   const i1=R.reg1.indexOf(id),i2=R.reg2.indexOf(id);
-  if(i1>=0)p=G.atReg?[[.55,.9],[.95,.9]][i1]:[[0,.75],[.5,.9]][i1];
-  else if(i2>=0)p=[[-1.1,.75],[-1.6,.9]][i2];
+  if(i1>=0)p=G.atReg&&G.stn!==1?[[.55,.9],[.95,.9]][i1]:[[0,.75],[.5,.9]][i1];
+  else if(i2>=0)p=G.atReg&&G.stn===1?[[-.55,.9],[-1.6,.9]][i2]:[[-1.1,.75],[-1.6,.9]][i2];
   else{const j=R.floor.indexOf(id),ax=AISLES[(j+1)%AISLES.length]+.25,ph=t*.25+j*2.1,z=-4.5+Math.sin(ph)*1.7;p=[ax,z];walk=Math.abs(Math.cos(ph))>.15;ry=Math.cos(ph)>0?0:Math.PI}
   if(id===R.mgr&&talking()){if(!m.frozen)m.frozen=p;p=m.frozen;walk=false;ry=Math.atan2(P.x-p[0],P.z-p[1])}else m.frozen=null;
   g.position.x=p[0];g.position.z=p[1];g.rotation.y=ry;m.walking(walk?1:0);m.frame(dt);if(m.tag)m.tag.position.set(p[0],g.position.y+.36,p[1])});
@@ -1886,17 +1900,17 @@ function tick2(now){
  {const h2=$("hud2");if(G&&G.M){const parts=[];if(G.story&&ST){if(G.night)parts.push("🌙 রাত");parts.push(WEATHER[ST.weather].ic+" "+WEATHER[ST.weather].bn,"🧹 "+ST.clean+"%");{const o=outCats();if(o.length)parts.push("⚠ শেষ: "+o.map(c=>CATS[c].name).join(", "))}if(ST.missions)parts.push("মিশন "+ST.missions.filter(m=>m.done).length+"/"+ST.missions.length)}if(G.combo>1)parts.push("🔥 কম্বো x"+(1+.1*Math.min(G.combo,10)).toFixed(1));h2.textContent=parts.join(" ・ ");h2.hidden=!parts.length}else h2.hidden=true}
  {const mb=$("mop");const d=G&&G.story&&G.M&&!G.atReg&&G.phase!=="over"?nearDirt():null;mb.hidden=!d;}
  {const w=$("warn");if(+w.dataset.until>now)w.hidden=false;else{w.textContent="🔔 ক্যাশ কাউন্টারে গ্রাহক অপেক্ষা করছেন";w.hidden=!(G&&G.active&&G.takeover==null&&!G.atReg&&G.phase!=="over")}}
- $("act").hidden=!(G&&G.M&&!G.atReg&&nearReg()&&G.phase!=="over");
+ $("act").hidden=!(G&&G.M&&!G.atReg&&nearReg()&&G.phase!=="over");if(!$("act").hidden){const t=two()?(G.active?(G.stn===1?"Go to Register 2":"Go to Register 1"):(P.x<-.55?"Go to Register 2":"Go to Register 1")):"Go to Register";if($("act").textContent!==t)$("act").textContent=t}
  // microwave light + tag
  const ms=G&&G.microState,mt=$("microTag");
  if(ms&&!ms.taken){mt.hidden=!G.atReg;mt.className="tag3"+(ms.done?" ready":"");mt.textContent=ms.done?"✅ ট্যাপ করে বের করুন":`🔥 ${Math.max(0,ms.left).toFixed(1)}s`;
-  winM.emissive.set(ms.done?(Math.sin(now/150)>0?0x1d8c5a:0x000000):0xff8a20);winM.emissiveIntensity=ms.done?1:.7+Math.sin(now/90)*.2;if(G.atReg)place(mt,micro.position.clone().add(new THREE.Vector3(0,.2,0)))}
+  winM.emissive.set(ms.done?(Math.sin(now/150)>0?0x1d8c5a:0x000000):0xff8a20);winM.emissiveIntensity=ms.done?1:.7+Math.sin(now/90)*.2;if(G.atReg)place(mt,micro.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.2,0)))}
  else{mt.hidden=true;winM.emissive.set(0x000000)}
- const tt=$("trayTag");if(G&&G.atReg&&((G.phase==="drawer"&&!G.inDrawer)||(G.phase==="pay"&&G.c.method==="cash"&&!G.wait))){tt.hidden=false;place(tt,tray.position.clone().add(new THREE.Vector3(0,.06,0)))}else tt.hidden=true;
+ const tt=$("trayTag");if(G&&G.atReg&&((G.phase==="drawer"&&!G.inDrawer)||(G.phase==="pay"&&G.c.method==="cash"&&!G.wait))){tt.hidden=false;place(tt,tray.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.06,0)))}else tt.hidden=true;
  // camera
  if(G&&G.atReg){
   view=(G.phase==="drawer"||(G.phase==="pay"&&G.c.method==="cash")||(G.ask&&G.ask.type==="id"))?"tray":"main";
-  camP.lerp(VIEWS[view].p,Math.min(1,dt*5));camL.lerp(VIEWS[view].l,Math.min(1,dt*5));C.position.copy(camP);C.lookAt(camL);
+  {const ox=STN.position.x,vp=VIEWS[view].p.clone(),vl=VIEWS[view].l.clone();vp.x+=ox;vl.x+=ox;camP.lerp(vp,Math.min(1,dt*5));camL.lerp(vl,Math.min(1,dt*5))}C.position.copy(camP);C.lookAt(camL);
  }else{
   const bob=(Math.abs(joy.x)+Math.abs(joy.y)+(keys.w||keys.s||keys.a||keys.d?1:0))?Math.sin(now/120)*.015:0;
   C.position.set(P.x,1.58+bob,P.z);const cp=Math.cos(P.pitch);C.lookAt(P.x-Math.sin(P.yaw)*cp,1.58+bob+Math.sin(P.pitch),P.z-Math.cos(P.yaw)*cp);
