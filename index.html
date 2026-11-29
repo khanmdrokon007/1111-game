@@ -192,6 +192,12 @@ i.s{background:#2c5d8f}i.p{background:#2f9e6e}i.n{background:#e2412f}.legend{dis
 .ap.sell{background:#1f9d55}.ap.id{background:#1d6fb8}.ap.no{background:#c0392b}
 .ap-id{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ap-id div{background:#eef4fb;border-radius:10px;padding:8px}.ap-id span{display:block;font-size:12px;color:#555}.ap-id b{font-size:20px}
 .backbtn{display:inline-block;border:2px solid #f4c430;background:#1d3557;color:#fff;font-weight:800;font-size:16px;border-radius:10px;padding:8px 16px;margin:4px 0 6px}
+.tuthole{position:fixed;z-index:26;border-radius:12px;box-shadow:0 0 0 4px #f4c430,0 0 0 9999px rgba(8,14,26,.5);pointer-events:none;transition:all .25s ease;animation:tpulse 1.2s ease-in-out infinite}.tuthole[hidden]{display:none}
+@keyframes tpulse{50%{box-shadow:0 0 0 8px #f4c430,0 0 0 9999px rgba(8,14,26,.5)}}
+.tut{position:fixed;left:50%;transform:translateX(-50%);z-index:27;width:min(92vw,420px);background:#fffdf5;color:#1d2733;border:4px solid #f4c430;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:top .25s ease}.tut[hidden]{display:none}
+.tt-h{font-weight:900;font-size:19px;color:#1d3557;display:flex;justify-content:space-between;align-items:center}.tt-h span{font-size:12px;background:#1d3557;color:#fff;border-radius:8px;padding:2px 8px}
+.tt-x{font-size:15px;margin:6px 0 10px;line-height:1.5}.tt-b{display:flex;gap:8px;justify-content:flex-end}
+.tt-next{border:0;background:#1f9d55;color:#fff;font-weight:900;font-size:16px;border-radius:10px;padding:9px 18px}.tt-skip{border:2px solid #c9cdd2;background:#fff;color:#5d6d7e;font-weight:700;border-radius:10px;padding:8px 14px}
 .confirm{position:fixed;inset:0;z-index:20;background:rgba(10,16,28,.55);display:flex;align-items:center;justify-content:center;padding:18px}.confirm[hidden]{display:none}
 .cf-card{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(360px,100%);border:3px solid #e2412f;box-shadow:0 10px 30px rgba(0,0,0,.35)}.cf-card h3{margin:0 0 6px;font-size:22px}.cf-card p{margin:0 0 12px;font-size:14px}
 .stores{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}.stores button{flex:none;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-size:12px;font-weight:700;padding:6px 10px;white-space:nowrap}.stores button.on{background:#1d3557;color:#fff;border-color:#1d3557}.stores .newst{border-style:dashed;color:#1d3557}
@@ -291,6 +297,8 @@ i.s{background:#2c5d8f}i.p{background:#2f9e6e}i.n{background:#e2412f}.legend{dis
 <div class="agepop" id="agePop" hidden></div>
 <div class="agepop" id="warmPop" hidden></div>
 <div class="tobpop" id="tobPop" hidden></div>
+<div class="tuthole" id="tutHole" hidden></div>
+<div class="tut" id="tut" hidden></div>
 <div class="confirm" id="confirm" hidden></div>
 <div class="subt" id="subt" hidden></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -320,8 +328,49 @@ let G=null,last=performance.now(),ac=null,uid=0;
 
 /* ---------- sound ---------- */
 function tone(f,d,type,v){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||"square";o.frequency.value=f;g.gain.setValueAtTime(v||.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-const sBeep=()=>tone(1760,.08),sErr=()=>tone(160,.3,"sawtooth",.09),sOk=()=>{tone(880,.08,"sine",.1);setTimeout(()=>tone(1320,.16,"sine",.1),90)},sDrawer=()=>{tone(320,.05);setTimeout(()=>tone(2400,.22,"triangle",.05),60)},sKey=()=>tone(1100,.03,"sine",.05),sIC=()=>{tone(2093,.12,"sine",.08);setTimeout(()=>tone(2637,.25,"sine",.08),110)},sChin=()=>tone(1568,.5,"sine",.09),sDoor=()=>{[659,523,392].forEach((f,i)=>setTimeout(()=>tone(f,.25,"sine",.05),i*220))};
+const sBeep=()=>tone(1760,.08),sErr=()=>tone(160,.3,"sawtooth",.09),sOk=()=>{tone(880,.08,"sine",.1);setTimeout(()=>tone(1320,.16,"sine",.1),90)},sDrawer=()=>SFX.kaching(),sKey=()=>tone(1100,.03,"sine",.05),sIC=()=>{tone(2093,.12,"sine",.08);setTimeout(()=>tone(2637,.25,"sine",.08),110)},sChin=()=>tone(1568,.5,"sine",.09),sDoor=()=>{[659,523,392].forEach((f,i)=>setTimeout(()=>tone(f,.25,"sine",.05),i*220))};
 
+
+/* ---------- extra sound effects, music and ambience (all made in code, no files) ---------- */
+function AC(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+let NOISE=null;function noiseBuf(){const a=AC();if(NOISE)return NOISE;const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NOISE=b}
+function snoise(dur,f,q,v,type,at){try{const a=AC(),t=a.currentTime+(at||0),src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=noiseBuf();fl.type=type||"bandpass";fl.frequency.value=f;fl.Q.value=q||1;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v||.08,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(fl).connect(g).connect(a.destination);src.start(t,Math.random());src.stop(t+dur+.02)}catch(e){}}
+function tn(f,d,type,v,at,f2){try{const a=AC(),t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v||.07,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SFX={
+ door:()=>{[[1047,0],[1319,.16],[1568,.32]].forEach(([f,t])=>tn(f,.7,"sine",.06,t))},
+ coin:(n)=>{for(let i=0;i<(n||1);i++){const t=i*.07+Math.random()*.03;tn(2600+Math.random()*900,.18,"triangle",.05,t);tn(4200+Math.random()*600,.09,"sine",.025,t+.01)}},
+ note:(n)=>{for(let i=0;i<(n||1);i++)snoise(.12,2600,.8,.06,"bandpass",i*.09)},
+ kaching:()=>{snoise(.08,900,.7,.08,"bandpass");tn(180,.08,"square",.05);tn(2093,.5,"sine",.07,.09);tn(3136,.45,"sine",.05,.12)},
+ print:()=>{for(let i=0;i<9;i++)snoise(.045,1800,4,.05,"bandpass",i*.05);tn(220,.5,"sawtooth",.015)},
+ qr:()=>{tn(1568,.08,"square",.05);tn(2093,.14,"square",.05,.1)},
+ footstep:()=>{snoise(.09,180,1.5,.06,"lowpass")},
+ bag:()=>{for(let i=0;i<4;i++)snoise(.11,3800+Math.random()*1500,.6,.05,"highpass",i*.06)},
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tn(f,.35,"triangle",.07,i*.12));tn(1319,.6,"sine",.05,.5)},
+ lose:()=>{[392,330,262].forEach((f,i)=>tn(f,.4,"triangle",.06,i*.18))},
+ levelup:()=>{[784,988,1175,1568].forEach((f,i)=>tn(f,.22,"square",.04,i*.09));tn(1568,.5,"triangle",.05,.38)},
+ siren:()=>{try{const a=AC(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sawtooth";for(let i=0;i<4;i++){o.frequency.setValueAtTime(700,t+i*.45);o.frequency.linearRampToValueAtTime(1150,t+i*.45+.22);o.frequency.linearRampToValueAtTime(700,t+i*.45+.45)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.035,t+.05);g.gain.setValueAtTime(.035,t+1.6);g.gain.exponentialRampToValueAtTime(.0001,t+1.9);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.95)}catch(e){}},
+ angry:()=>{tn(140,.35,"sawtooth",.06,0,90);tn(110,.3,"square",.03,.05,80)}};
+// microwave hum while heating
+let microHum=null;function humOn(){if(microHum)return;try{const a=AC(),o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type="sawtooth";o.frequency.value=60;o2.type="sine";o2.frequency.value=120;g.gain.value=.012;o.connect(g);o2.connect(g);g.connect(a.destination);o.start();o2.start();microHum={o,o2,g}}catch(e){}}
+function humOff(){if(!microHum)return;try{const a=AC();microHum.g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.15);microHum.o.stop(a.currentTime+.2);microHum.o2.stop(a.currentTime+.2)}catch(e){}microHum=null}
+// background music + ambience (rain / street), toggle in the pause menu
+let MUSIC_ON=true;try{MUSIC_ON=localStorage.getItem("1111_music")!=="0"}catch(e){}
+const BGM={on:false,night:false,next:0,step:0,amb:null,ambKind:""};
+const PROG_DAY=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],PROG_NIGHT=[[220,261.6,329.6],[174.6,220,261.6],[196,233.1,293.7],[164.8,196,246.9]];
+function bgmTick(){const a=ac;if(!a||!BGM.on||!MUSIC_ON)return;const spb=BGM.night?.62:.42;while(BGM.next<a.currentTime+.3){const t=BGM.next-a.currentTime,prog=BGM.night?PROG_NIGHT:PROG_DAY,ch=prog[Math.floor(BGM.step/8)%4],k=BGM.step%8;
+  const f=ch[[0,1,2,1,0,2,1,2][k]]*(BGM.night?1:2);tn(f,spb*1.6,"triangle",BGM.night?.018:.022,Math.max(0,t));if(k===0)tn(ch[0]/2,spb*7,"sine",.03,Math.max(0,t));if(!BGM.night&&k%2===1)snoise(.03,6000,1,.008,"highpass",Math.max(0,t));
+  BGM.next+=spb;BGM.step++}}
+function ambSet(kind){if(BGM.ambKind===kind)return;BGM.ambKind=kind;if(BGM.amb){try{BGM.amb.g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.6);BGM.amb.src.stop(ac.currentTime+.7)}catch(e){}BGM.amb=null}
+ if(!kind||!MUSIC_ON)return;try{const a=AC(),src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=noiseBuf();src.loop=true;fl.type=kind==="rain"?"highpass":"lowpass";fl.frequency.value=kind==="rain"?1200:350;
+  g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(kind==="rain"?.05:.018,a.currentTime+1.2);src.connect(fl).connect(g).connect(a.destination);src.start();BGM.amb={src,g}}catch(e){}}
+function soundState(){const live=G&&G.M&&G.phase!=="over"&&!PAUSED&&$("ov").hidden;
+ if(live&&MUSIC_ON){if(!BGM.on&&ac){BGM.on=true;BGM.next=ac.currentTime+.2}BGM.night=!!G.night;ambSet(G.story&&ST&&ST.weather==="rain"?"rain":"street")}else{BGM.on=false;ambSet("")}
+ bgmTick()}
+function toggleMusic(){MUSIC_ON=!MUSIC_ON;try{localStorage.setItem("1111_music",MUSIC_ON?"1":"0")}catch(e){}if(!MUSIC_ON){BGM.on=false;ambSet("")}}
+let stepT=0;
 /* ---------- 3D setup ---------- */
 const V=$("view");
 const MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -743,7 +792,7 @@ function startCheckout(n){
  say(G.atReg?pick(LINES[0]):"শুনছেন? কেউ আছেন!");render();
  moveTo(bk,new THREE.Vector3(-.31,TOP,-.03),.45,.06,()=>{Cust.reach(0);if(n.parcel&&n.parcel.parent===bk){bk.remove(n.parcel);S.add(n.parcel);n.parcel.position.set(-.62,TOP+.005,-.36);n.parcel.rotation.set(0,.2,0);G.parcelObj=n.parcel;n.parcel=null}G.phase="scan";if(n.c.req&&reqLine(n.c)){say(reqLine(n.c));G.reqPop=true;G.reqAck=false;tone(988,.12,"sine",.07)}render()});
 }
-function endCheckout(paid){if(G.parcelObj){kill(G.parcelObj);G.parcelObj=null}
+function endCheckout(paid){if(paid)SFX.print();if(G.parcelObj){kill(G.parcelObj);G.parcelObj=null}
  const n=G.active;if(!n)return;n.paid=paid;
  const objs=paid?[...sceneObjs]:[];
  if(G.story){const c=n.c;giveBack(c.items.filter(it=>it.id!==99&&(!paid||it.voided)));if(c.tob&&!c.tobRefused&&!c.items.some(it=>it.shape==="tobacco"))ST.stock.tobacco++}
@@ -804,14 +853,14 @@ function tobPick(n){const c=G.c;
  const o=makeProduct(it);it.obj=o;o.position.set(.22,TOP+.02,.14);S.add(o);track(o);
  const slot=BAGSLOTS[G.bagCount++%BAGSLOTS.length];
  moveTo(o,new THREE.Vector3(.02,TOP+.05,.16),.25,.03,()=>{sBeep();addLine(it);render();moveTo(o,new THREE.Vector3(slot[0],TOP+.004,slot[1]),.22,.06)});
- if(!ageAuto(it))G.ask={type:"age",item:it};render()}
+ G.ask=null;if(!ageAuto(it))G.ask={type:"age",item:it};render()}
 function tobRefuse(){const c=G.c;G.ask=null;c.tobDone=true;c.tobRefused=true;if(G.story)ST.stock.tobacco++;
  if(c.minor){say("…আচ্ছা");goodCall()}else{mistake("বিক্রি করবেন না কেন!");c.p=Math.max(0,c.p-3)}render()}
 function startMicro(it){
  const ms=G.microState&&!G.microState.taken?G.microState:(G.microState={left:5,done:false,taken:false,items:[]});
  ms.left=Math.max(ms.left,5);ms.done=false;ms.items.push(it);
  moveTo(it.obj,new THREE.Vector3(.36,TOP+.1,.3),.35,.08,()=>{it.obj.visible=false});
- tone(500,.15,"sine",.06);
+ tone(500,.15,"sine",.06);humOn();
 }
 function takeOut(){const ms=G.microState;ms.taken=true;sKey();say("ধন্যবাদ");
  ms.items.forEach(it=>{it.obj.visible=true;moveTo(it.obj,new THREE.Vector3(.3,TOP+.06,.05),.35,.08)});render();tryFinish()}
@@ -820,14 +869,14 @@ function pressTotal(){const c=G.c;
  if(!svcCheckTotal()){render();return}
  if(!sold().length){say("…কিছুই কেনা হলো না, চলে যাচ্ছি");G.phase="between";G.idx++;G.served++;render();endCheckout(true);return}
  c.total=subtotal();G.phase="bag";sKey();render()}
-function bagAnswer(){
+function bagAnswer(){setTimeout(()=>{if(G&&G.c&&G.c.wantBag)SFX.bag()},500);
  const c=G.c;G.wait=true;render();
  if(c.wantBag){say("হ্যাঁ, দিন");const bi={id:99,name:"প্লাস্টিক ব্যাগ",e:"🛍️",p:3,f:"",shape:"bag",col:"#ffffff",done:true};c.items.push(bi);c.total+=3;addLine(bi);
   const o=track(makeProduct(bi));o.position.set(.5,TOP,.05);S.add(o)}
  else say("লাগবে না");
  later(700,()=>{Cust.reach(1);
   if(c.method==="cash"){c.pay=makePay(c.total);c.payAmt=c.pay.reduce((a,b)=>a+b,0);say("এই নিন (টাকা রাখল)");
-   G.cashObjs=c.pay.map(d=>{const m=makeCash(d);tray.add(m);return m});layoutCash(G.cashObjs);
+   G.cashObjs=c.pay.map(d=>{const m=makeCash(d);tray.add(m);return m});layoutCash(G.cashObjs);{const nn=c.pay.filter(d=>d>=10).length,cc=c.pay.length-nn;if(nn)SFX.note(Math.min(nn,4));if(cc)setTimeout(()=>SFX.coin(Math.min(cc,5)),nn*90)}
    G.cashObjs.forEach(m=>{const y=m.position.y;m.position.y+=.15;moveTo(m,new THREE.Vector3(m.position.x,y,m.position.z),.3,0)})}
   else{say(c.method==="ic"?"IC কার্ডে দেব":"QR দিয়ে দেব");
    const o=c.method==="ic"?box(.09,.002,.055,TM(labelTex("💳","#1d8c5a",false,"IC"))):new THREE.Group();
@@ -841,14 +890,14 @@ function cashless(kind){
  if(c.method!==kind){mistake(c.method==="cash"?"আমি নগদে দেব":`বললাম তো ${METHOD_BN[c.method]}-এ দেব`);render();return}
  G.wait=true;say(kind==="ic"?"(কার্ড ছোঁয়াল)":"(ফোন দেখাল)");render();
  if(G.payObj)moveTo(G.payObj,new THREE.Vector3(.25,.12,.32),.45,.05);
- later(900,()=>{kind==="ic"?sIC():sBeep();if(G.payObj){kill(G.payObj);G.payObj=null}G.wait=false;G.paid=true;G.phase="done";render();tryFinish()});
+ later(900,()=>{kind==="ic"?sIC():SFX.qr();if(G.payObj){kill(G.payObj);G.payObj=null}G.wait=false;G.paid=true;G.phase="done";render();tryFinish()});
 }
 function takeCash(){const c=G.c;if(c.method!=="cash"){mistake(`আমি তো ${METHOD_BN[c.method]}-এ দেব বললাম!`);render();return}
  G.entry=String(c.payAmt);G.phase="drawer";say(c.payAmt===c.total?"ঠিক ঠিক দিলাম":"…");putInDrawer();
  const need=c.payAmt-c.total,p=$("chgPop");p.innerHTML=need?`<small>গ্রহণ ${yen(c.payAmt)}</small><span>ফেরত</span><b>${yen(need)}</b>`:`<small>গ্রহণ ${yen(c.payAmt)}</small><span>ফেরত নেই</span><b>✓</b>`;
  p.hidden=false;p.classList.remove("show");void p.offsetWidth;p.classList.add("show");clearTimeout(p._t);p._t=setTimeout(()=>{p.hidden=true},1800)}
 function putInDrawer(){G.inDrawer=true;sDrawer();G.cashObjs.forEach(m=>moveTo(m,new THREE.Vector3(m.position.x,-.05,.5),.35,.05,()=>kill(m)));G.cashObjs=[];render()}
-function giveCoin(d){G.hand.push(d);const m=makeCash(d);m.userData.d=d;tray.add(m);G.changeObjs.push(m);layoutCash(G.changeObjs);sKey();render()}
+function giveCoin(d){G.hand.push(d);const m=makeCash(d);m.userData.d=d;tray.add(m);G.changeObjs.push(m);layoutCash(G.changeObjs);d>=10?SFX.note(1):SFX.coin(1);render()}
 function backCoin(d){const i=G.hand.indexOf(d);if(i<0)return;G.hand.splice(i,1);const j=G.changeObjs.findIndex(m=>m.userData.d===d);if(j>=0){kill(G.changeObjs[j]);G.changeObjs.splice(j,1);layoutCash(G.changeObjs)}render()}
 function mistake(msg){sErr();G.c.miss++;G.miss++;G.c.p=Math.max(0,G.c.p-3);say(msg);Cust.shake()}
 function leave(){
@@ -904,62 +953,9 @@ function spawnNpc(){logEvent("🚪 একজন গ্রাহক দোকা�
  m.grp.position.set(DOOR_OUT[0],m.HOME.y,DOOR_OUT[1]);
  if(c.look.kid){n.kid=makeCust({scale:.1});n.kid.set(makeLook("kid",c.look.skin));n.kid.grp.position.set(DOOR_OUT[0],n.kid.HOME.y,DOOR_OUT[1]+.4)}
  n.path=[DOOR_IN].concat(route(DOOR_IN,n.stops[0]));
- npcs.push(n);
+ npcs.push(n);if(!n.seeker)SFX.door();
  if(!n.thief&&Math.random()<.45)setTimeout(()=>{if(n.state==="shop")custLine(n,"enter")},900);setTimeout(staffGreet,300);
 }
-/* ---------- ElevenLabs voices (your own API key, stored only on this device) ---------- */
-const EL={key:"",on:true,voices:null,busy:false,mem:new Map(),warned:false,dead:false};
-EL.map={};try{EL.key=localStorage.getItem("1111_el_key")||"";EL.on=localStorage.getItem("1111_el_on")!=="0";EL.map=JSON.parse(localStorage.getItem("1111_el_map")||"{}")||{}}catch(e){}
-const VSLOT={fy:"তরুণী (মেয়ে)",fo:"বয়স্ক নারী",my:"তরুণ (ছেলে)",mm:"মাঝবয়সী পুরুষ",mo:"বৃদ্ধ পুরুষ"};
-const EL_DEF={fy:"cgSgspJ2msm6clMCkdW9",fo:"Xb7hH8MSUJpSbSDYk0k2",my:"TX3LPaxmHKxFdv7VOQHJ",mm:"iP95p4xoKVk53GoZ742B",mo:"pqHfZKP75CvOlQylNhV4"};
-const STAFF_V={rafiq:"my",tanvir:"my",kuddus:"mo",joynal:"mm",rahima:"fy",selina:"fo",nusrat:"fy",shathi:"fy"};
-const CUST_V={grandma:"fo",student:"my",cyclist:"my",sleepy:"my",uniform:"my",celeb:"my",salaryman:"mm",father:"mm",vip:"mm",trouble:"mm",drunk:"mm"};
-const elReady=()=>EL.on&&EL.key&&!EL.dead;
-async function elVoices(){if(EL.voices)return EL.voices;const v=Object.assign({},EL_DEF);
- try{const r=await fetch("https://api.elevenlabs.io/v1/voices",{headers:{"xi-api-key":EL.key}});if(r.ok){const j=await r.json(),L=j.voices||[];
-  const find=(g,a)=>{const x=L.find(o=>o.labels&&o.labels.gender===g&&String(o.labels.age||"").startsWith(a));return x&&x.voice_id};
-  v.fy=find("female","young")||v.fy;v.fo=find("female","old")||find("female","middle")||v.fo;v.my=find("male","young")||v.my;v.mm=find("male","middle")||v.mm;v.mo=find("male","old")||v.mo}}catch(e){}
- EL.voices=v;return v}
-async function elAudio(slot,text){const V=await elVoices();let v;if(slot.startsWith("s:")){const id=slot.slice(2),t=STAFF_V[id]||"mm";v=EL.map[slot]||EL.map[t]||V[t]}else v=EL.map[slot]||V[slot];v=v||EL_DEF.mm;const k=v+"|"+text;if(EL.mem.has(k))return EL.mem.get(k);
- const ck="https://voice.local/"+encodeURIComponent(k);let blob=null;
- try{const c=await caches.open("1111-voice");const hit=await c.match(ck);if(hit)blob=await hit.blob()}catch(e){}
- if(!blob){const r=await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${v}?output_format=mp3_44100_64`,{method:"POST",headers:{"xi-api-key":EL.key,"Content-Type":"application/json",Accept:"audio/mpeg"},body:JSON.stringify({text,model_id:"eleven_v3"})});
-  if(!r.ok){let m="";try{m=(await r.text()).slice(0,160)}catch(e){}const er=new Error("HTTP "+r.status+" "+m);er.status=r.status;throw er}
-  blob=await r.blob();try{const c=await caches.open("1111-voice");await c.put(ck,new Response(blob.slice(0),{headers:{"Content-Type":"audio/mpeg"}}))}catch(e){}}
- const url=URL.createObjectURL(blob);EL.mem.set(k,url);return url}
-const speechText=t=>t.replace(/<[^>]+>/g,"").replace(/\([^)]*\)/g,"").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,"").replace(/৳\s?/g,"টাকা ").replace(/…+/g,"…").trim();
-function elFail(e){if(e&&(e.status===401||e.status===403)){EL.dead=true;flashHUD("🔊 ElevenLabs কী (API key) কাজ করছে না, সাধারণ ভয়েস চলবে")}else if(e&&e.status===402){EL.dead=true;flashHUD("🔊 ElevenLabs ক্রেডিট শেষ, সাধারণ ভয়েস চলবে")}
- else if(!EL.warned){EL.warned=true;flashHUD("🔊 ElevenLabs-এ সংযোগ হচ্ছে না ("+((e&&e.message)||"network")+")")}}
-// returns true if ElevenLabs will handle it
-function elSay(slot,text,vol,priority){if(!elReady())return false;const t=speechText(text);if(!t)return true;if(EL.busy&&!priority)return true;
- EL.busy=true;elAudio(slot,t).then(url=>{const a=new Audio(url);a.volume=Math.max(.15,Math.min(1,vol==null?1:vol));if(EL.cur&&priority){try{EL.cur.pause()}catch(e){}}EL.cur=a;
-  a.onended=a.onerror=()=>{EL.busy=false;if(EL.cur===a)EL.cur=null};a.play().catch(()=>{EL.busy=false})}).catch(e=>{EL.busy=false;elFail(e)});return true}
-function voicePanel(){const el=$("confirm");el.className="confirm";const has=!!EL.key;
- el.innerHTML=`<div class="cf-card" style="max-height:88vh;overflow:auto"><h3>🔊 ElevenLabs ভয়েস</h3><p>নিজের ElevenLabs API key দিন। key শুধু এই ফোনে থাকবে, গেমের কোডে বা অন্য কোথাও যাবে না। প্রতিটি লাইন একবারই তৈরি হয়ে ফোনে জমা থাকে, তাই ক্রেডিট একবারই খরচ হয় (মডেল: Eleven v3, বাংলা)।</p>
- <input id="elKey" type="password" placeholder="${has?"সেভ করা আছে ••••"+EL.key.slice(-4):"sk_… API key"}" autocomplete="off" style="width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);font-size:15px;margin-bottom:8px">
- <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-weight:700"><input type="checkbox" id="elOn" ${EL.on?"checked":""}> ElevenLabs ভয়েস চালু</label>
- <div class="opts two"><button class="big-btn green" id="elSave">Save</button><button class="big-btn" id="elTest">▶ Test</button></div>
- <div class="opts two" style="margin-top:6px">${has?`<button class="big-btn light" id="elDel">Remove Key</button>`:"<span></span>"}<button class="big-btn light" id="elClose">Close</button></div>
- <div class="opts two" style="margin-top:6px"><button class="big-btn" id="elPick">🎙️ Choose Voices</button><span></span></div>
- <div id="elMapBox"></div>
- <p class="note" id="elMsg">${has?(EL.dead?"⚠ আগের চেষ্টায় key/ক্রেডিটে সমস্যা হয়েছিল":"✔ key সেভ করা আছে"):"key না থাকলে ফোনের নিজের বাংলা ভয়েস চলবে।"}</p></div>`;el.hidden=false;
- const msg=t=>{$("elMsg").textContent=t};
- const save=()=>{const k=$("elKey").value.trim();if(k){EL.key=k;EL.voices=null;EL.dead=false;EL.warned=false}EL.on=$("elOn").checked;try{localStorage.setItem("1111_el_key",EL.key);localStorage.setItem("1111_el_on",EL.on?"1":"0")}catch(e){}};
- el.onclick=async e=>{const id=e.target.id;
-  if(id==="elSave"){save();sOk();msg(EL.key?"✔ সেভ হয়েছে":"key দেওয়া হয়নি")}
-  else if(id==="elTest"){save();if(!EL.key)return msg("আগে API key দিন");msg("⏳ তৈরি হচ্ছে…");EL.dead=false;
-   try{const url=await elAudio("fy","আসসালামু আলাইকুম বস। কেমন আছেন?");new Audio(url).play().catch(()=>{});msg("✔ কাজ করছে! (একবার তৈরি হলে ফোনে জমা থাকে)")}catch(er){msg("✖ "+(er.status===401?"API key ভুল":er.status===402?"ক্রেডিট শেষ":er.message||"সংযোগ হয়নি"));if(!er.status)msg("✖ সংযোগ হয়নি: "+er.message+" (claude.ai-র ভেতরে ব্লক হতে পারে, অ্যাপ ভার্সনে চেষ্টা করুন)")}}
-  else if(id==="elPick"){save();if(!EL.key)return msg("আগে API key দিন");msg("⏳ আপনার ভয়েস লাইব্রেরি আনা হচ্ছে…");
-   try{const r=await fetch("https://api.elevenlabs.io/v1/voices",{headers:{"xi-api-key":EL.key}});if(!r.ok)throw new Error("HTTP "+r.status);const L=((await r.json()).voices||[]).sort((a,b)=>(a.category==="premade")-(b.category==="premade")||a.name.localeCompare(b.name));
-    const V=await elVoices(),opt=(cur,dflt)=>`<option value="">স্বয়ংক্রিয়${dflt?" ("+((L.find(x=>x.voice_id===dflt)||{}).name||"default")+")":""}</option>`+L.map(x=>`<option value="${x.voice_id}" ${cur===x.voice_id?"selected":""}>${x.name}${x.category&&x.category!=="premade"?" ★":""}</option>`).join("");
-    const row=(key,label)=>`<div class="vrow"><span>${label}</span><select data-vk="${key}">${opt(EL.map[key],key.startsWith("s:")?"":V[key])}</select><button class="vplay" data-vp="${key}">▶</button></div>`;
-    $("elMapBox").innerHTML=`<h4 style="margin:10px 0 4px">ধরন অনুযায়ী (গ্রাহক)</h4>${Object.keys(VSLOT).map(k=>row(k,VSLOT[k])).join("")}<h4 style="margin:10px 0 4px">স্টাফ (আলাদা ভয়েস দিতে পারেন)</h4>${PEOPLE.map(p=>row("s:"+p.id,p.name)).join("")}<p class="note">★ = আপনার নিজের/ক্লোন করা ভয়েস। "স্বয়ংক্রিয়" রাখলে ধরন অনুযায়ী ভয়েস চলবে।</p>`;
-    $("elMapBox").onchange=ev=>{const sel=ev.target.closest("[data-vk]");if(!sel)return;if(sel.value)EL.map[sel.dataset.vk]=sel.value;else delete EL.map[sel.dataset.vk];try{localStorage.setItem("1111_el_map",JSON.stringify(EL.map))}catch(e){}msg("✔ ভয়েস সেভ হয়েছে")};
-    msg(`✔ ${L.length}টি ভয়েস পাওয়া গেছে`)}catch(er){msg("✖ ভয়েস লিস্ট আনা যায়নি: "+er.message)}}
-  else if(e.target.dataset&&e.target.dataset.vp){const key=e.target.dataset.vp,p=key.startsWith("s:")?person(key.slice(2)).name:"";msg("⏳ শোনানো হচ্ছে…");
-   try{const url=await elAudio(key,p?`আসসালামু আলাইকুম, আমি ${p}।`:"আসসালামু আলাইকুম! কেমন আছেন?");new Audio(url).play().catch(()=>{});msg("▶ চলছে")}catch(er){msg("✖ "+er.message)}}
-  else if(id==="elDel"){EL.key="";EL.voices=null;try{localStorage.removeItem("1111_el_key")}catch(e){}sOk();voicePanel()}
-  else if(id==="elClose"||e.target===el){el.hidden=true}}}
 /* ---------- character dialogue: speech bubbles over heads ---------- */
 const DLG={
  enter:{student:["উফ, ক্লাস শেষ! কিছু খেতে হবে","আজ পকেট খালি, সস্তা কিছু নিই","নুডলস কোথায় রাখে এরা?"],sleepy:["হাই… ঘুম পাচ্ছে, কফি লাগবে","সারারাত একটুও ঘুম হয়নি…"],cyclist:["সাইকেল চালিয়ে হাঁপিয়ে গেছি!","ঠান্ডা পানি চাই, এখনই!"],
@@ -984,15 +980,14 @@ function bubbleTex(text,staff){const c=document.createElement("canvas");c.width=
 function bubble(m,text,opt){if(!m||!m.grp||!G||!G.M)return;opt=opt||{};const old=BUB.findIndex(b=>b.m===m);if(old>=0){kill(BUB[old].sp);BUB.splice(old,1)}
  if(BUB.length>=5){kill(BUB[0].sp);BUB.shift()}
  const {t}=bubbleTex(text,opt.staff);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));sp.scale.set(1.05,.36,1);sp.renderOrder=1000;S.add(sp);
- BUB.push({sp,m,t:opt.t||3.2,max:opt.t||3.2,dy:opt.staff?.62:.5});if(m.talk)m.talk(Math.min(2.4,(opt.t||3.2)*.75));
- if(opt.voice&&elReady()){const d=Math.hypot(m.grp.position.x-P.x,m.grp.position.z-P.z);if(d<7)elSay(opt.voice,text,1-d/8)}}
+ BUB.push({sp,m,t:opt.t||3.2,max:opt.t||3.2,dy:opt.staff?.62:.5});if(m.talk)m.talk(Math.min(2.4,(opt.t||3.2)*.75));}
 function updBubbles(dt){for(let i=BUB.length-1;i>=0;i--){const b=BUB[i];b.t-=dt;const g=b.m.grp;if(b.t<=0||!g.parent){kill(b.sp);BUB.splice(i,1);continue}
  b.sp.position.set(g.position.x,g.position.y+b.dy,g.position.z);b.sp.material.opacity=Math.min(1,b.t/.4,(b.max-b.t)/.15+.2)}}
 function clearBubbles(){BUB.forEach(b=>kill(b.sp));BUB.length=0}
 function custLine(n,kind){const c=n.c;let pool;
  if(kind==="enter"){const W=ST&&G.story?ST.weather:null;if(W==="rain"&&Math.random()<.5)pool=DLG.rain;else if(W==="hot"&&Math.random()<.5)pool=DLG.hot;else if(W==="cold"&&Math.random()<.5)pool=DLG.cold;else pool=DLG.enter[c.type]||DLG.enter[c.look&&c.look.kind]||DLG.enter.any}
- else pool=DLG[kind];if(pool)bubble(n.m,pick(pool),{voice:CUST_V[c.look&&c.look.kind]||"mm"})}
-function staffSay(id,pool){const m=staffModels.find(x=>x.sid===id);if(m)bubble(m,pick(pool),{staff:true,t:2.8,voice:"s:"+id})}
+ else pool=DLG[kind];if(pool)bubble(n.m,pick(pool))}
+function staffSay(id,pool){const m=staffModels.find(x=>x.sid===id);if(m)bubble(m,pick(pool),{staff:true,t:2.8})}
 function staffGreet(){if(!G.story||!ST.staff||!ST.staff.length||performance.now()-lastGreet<5000)return;lastGreet=performance.now();const R=roles(),pool=[...R.reg1,...R.reg2,...R.floor];if(pool.length)staffSay(pick(pool),DLG.sGreet)}
 function staffIdle(){if(!G.story||!ST.staff||!ST.staff.length||performance.now()-lastIdle<14000||Math.random()>.02)return;lastIdle=performance.now();const R=roles();
  if(R.floor.length&&Math.random()<.6)staffSay(pick(R.floor),DLG.sFloor);else if(R.mgr)staffSay(R.mgr,DLG.sMgr)}
@@ -1016,11 +1011,11 @@ function emptyLeave(n){n.emptyLeft=true;G.combo=0;if(DS)DS.empty++;if(G.story)ST
 function joinQueue(n){queue.push(n);updateQueue();logEvent(`🧺 গ্রাহক লাইনে দাঁড়ালেন (${n.c.items.length}টি পণ্য)`)}
 function updateQueue(){queue.forEach((n,i)=>{if(n.qi!==i){n.qi=i;n.atFront=false;n.wait=0;n.onWait=null;npcGo(n,QUEUE[Math.min(i,QUEUE.length-1)])}})}
 function npcLeave(n,objs){
- const i=queue.indexOf(n);if(i>=0)queue.splice(i,1);if(!n.thief&&!n.seeker&&n.state!=="leave"){if(n.angryLeave)custLine(n,"angry");else if(n.emptyLeft)custLine(n,"empty");else if(n.paid&&Math.random()<.7)custLine(n,"thanks")}n.state="leave";n.carry=objs||[];n.m.mood(0);
+ const i=queue.indexOf(n);if(i>=0)queue.splice(i,1);if(!n.thief&&!n.seeker&&n.state!=="leave"){if(n.angryLeave){custLine(n,"angry");SFX.angry()}else if(n.emptyLeft)custLine(n,"empty");else if(n.paid&&Math.random()<.7)custLine(n,"thanks")}n.state="leave";n.carry=objs||[];n.m.mood(0);
  n.carry.forEach(o=>n.m.grp.attach(o));
  n.path=route([n.m.grp.position.x,n.m.grp.position.z],DOOR_IN).concat([DOOR_OUT]);updateQueue();
 }
-function updateNpcs(dt){updBubbles(dt);staffIdle();
+function updateNpcs(dt){soundState();updBubbles(dt);staffIdle();
  for(const n of npcs){
   const g=n.m.grp;
   if(n.state==="queue"&&n.qi>=1&&n!==G.active){n.qt=(n.qt||0)+dt;if(n.qt>14){n.qt=0;if(Math.random()<.45)custLine(n,"queue")}}
@@ -1068,6 +1063,7 @@ function movePlayer(dt){
  const sp=1.8*dt,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
  const dx=(-sy*f+cy*s)*sp,dz=(-cy*f-sy*s)*sp;
  if(!hit(P.x+dx,P.z))P.x+=dx;if(!hit(P.x,P.z+dz))P.z+=dz;
+ if(l>.15){stepT-=dt*Math.min(1,l);if(stepT<=0){stepT=.42;SFX.footstep()}}else stepT=0;
 }
 const nearReg=()=>P.x>-.9&&P.x<1&&P.z>.36&&P.z<1.6;
 let drag=null;
@@ -1173,10 +1169,10 @@ function dayEnd(){
  const notes=[];{const o=outCats();if(o.length)notes.push("⚠ স্টক শেষ হয়ে গেছে: "+o.map(c=>`${CATS[c].name} (${catItems(c)})`).join(", "))}
  if(exp.length)notes.push("🗑️ মেয়াদ শেষ, ফেলে দেওয়া হয়েছে: "+exp.map(x=>`${CATS[x.c].name} ${x.q}টি`).join(", ")+` (ক্ষতি ${yen(expV)}) ・ পরের বার কম কিনুন বা Auto Restock ব্যবহার করুন`);
  if(DS.caught)notes.push(`👮 আজ ${DS.caught} জন চোর ধরা পড়েছে`);if(DS.stolen)notes.push(`🏃 চুরি হয়ে গেছে ${yen(DS.stolen)} এর পণ্য`);
- const r0=ST.rank||0,r1=rankIdx();if(r1>r0){ST.rank=r1;ST.rep+=5;notes.push(`🏆 র‍্যাঙ্ক আপ! এখন আপনি "${RANKS[r1][1]}"`)}
+ const r0=ST.rank||0,r1=rankIdx();if(r1>r0){setTimeout(SFX.levelup,1400);ST.rank=r1;ST.rep+=5;notes.push(`🏆 র‍্যাঙ্ক আপ! এখন আপনি "${RANKS[r1][1]}"`)}
  {const fl=roles().floor.length;if(fl){ST.rep+=fl;notes.push(`🧺 ${fl} জন স্টাফ তাক সাজিয়েছে ও মেঝে পরিষ্কার রেখেছে: সুনাম +${fl}`)}}
  if(ST.clean>=80){ST.rep+=1;notes.push("🧹 দোকান পরিষ্কার ছিল: সুনাম +১")}else if(ST.clean<50){ST.rep=Math.max(0,ST.rep-2);notes.push("🧹 দোকান নোংরা ছিল: সুনাম −২ (মেঝে মুছুন!)")}
- const profit=DS.sales+DS.combo+DS.tips+DS.mission+br-rent-wg-DS.fines-DS.purchases-(DS.pass||0)+othNet-myMgr;
+ const profit=DS.sales+DS.combo+DS.tips+DS.mission+br-rent-wg-DS.fines-DS.purchases-(DS.pass||0)+othNet-myMgr;humOff();setTimeout(()=>profit>=0?SFX.win():SFX.lose(),300);
  ST.rep=Math.max(0,ST.rep);ST.hist.push({day:ST.day,sales:DS.sales,profit});ST.shist=ST.shist||[];ST.shist.push({day:ST.day,sales:DS.sales,profit,by:"you"});if(ST.shist.length>60)ST.shist.shift();if(ST.hist.length>30)ST.hist.shift();
  const done=(ST.missions||[]).filter(m=>m.done).length,mt=(ST.missions||[]).length;
  ST.missions=null;rollWeather();
@@ -1263,7 +1259,7 @@ function hubClick(b){
  if(d.hub==="restart"){ST=newST();saveST();return hub("stock")}
  if(d.slot){const n=+d.slot;SAVE=slotKey(n);
   if(d.sa==="cont"){ST=loadST()||newST();HUBMSG=loginBonus();if(ST.mid)return resumeDay();return hub("stock")}
-  const fresh=()=>{SAVE=slotKey(n);ST=newST();HUBMSG=loginBonus();saveST();hub("stock")};
+  const fresh=()=>{SAVE=slotKey(n);ST=newST();HUBMSG=loginBonus();saveST();hub("stock");setTimeout(()=>tutStart(false),400)};
   if(d.sa==="new"){const sv=peekSlot(n);if(sv&&(sv.land||(sv.stores||[]).some(o=>o&&o.land)||sv.day>0))return askConfirm("আপনি কি নিশ্চিত?",`Slot ${n} এর সেভ (দিন ${sv.day}, ${yen(sv.money)}) মুছে নতুন গেম শুরু হবে। এটা আর ফেরত আনা যাবে না।`,"Yes, overwrite",fresh,true);return fresh()}
   if(d.sa==="del"){const sv=peekSlot(n);return askConfirm("আপনি কি নিশ্চিত?",`Slot ${n} এর সেভ${sv&&sv.land?` (দিন ${sv.day}, ${yen(sv.money)})`:""} পুরোপুরি মুছে যাবে। এটা আর ফেরত আনা যাবে না।`,"Yes, delete",()=>{try{localStorage.removeItem(slotKey(n))}catch(e){}intro()},true)}}
  if(d.hub==="new"){ST=newST();HUBMSG=loginBonus();saveST();return hub("stock")}
@@ -1437,7 +1433,7 @@ function pauseMenu(note){
  const left=Math.max(0,G.n-G.idx);
  $("sheet").innerHTML=`<h1>⏸ বিরতি</h1><div class="hubhead">${G.story?`<span>দিন ${ST.day}</span><span>নগদ <b>${yen(ST.money)}</b></span>`:`<span>স্কোর <b>${G.score}</b></span>`}<span>বাকি গ্রাহক ${left} জন</span></div>
  ${note?`<div class="gift">${note}</div>`:""}
- <div class="btns"><button class="big-btn green" data-p="resume">Resume</button><button class="big-btn light" data-p="voice">🔊 Voice</button><button class="big-btn light" data-p="gfx">🎨 Graphics: ${GFXN[GFX]}</button>
+ <div class="btns"><button class="big-btn green" data-p="resume">Resume</button><button class="big-btn light" data-p="tut">📘 Tutorial</button><button class="big-btn light" data-p="music">🎵 Music: ${MUSIC_ON?"On":"Off"}</button><button class="big-btn light" data-p="gfx">🎨 Graphics: ${GFXN[GFX]}</button>
  ${G.story?`<button class="big-btn" data-p="save">Save Game</button><button class="big-btn dark" data-p="endday">End Day</button>`:""}
  <button class="big-btn light" data-p="quit">${G.story?"Save & Quit":"Quit"}</button></div>
  ${G.story?'<p class="note">Save Game: এখনকার টাকা, মজুত আর দিনের অগ্রগতি সেভ হবে। পরে Continue চাপলে এই দিন থেকেই আবার শুরু হবে (দোকানে থাকা গ্রাহকরা নতুন করে আসবেন)।<br>End Day: আজকের বাকি গ্রাহকরা আর আসবেন না, দিনের হিসাব দেখিয়ে গেম সেভ হবে।</p>':""}`;
@@ -1447,7 +1443,8 @@ let endArm=false;
 function pauseClick(b){
  const k=b.dataset.p;
  if(k==="resume")return resumeGame();
- if(k==="voice")return voicePanel();
+ if(k==="music"){toggleMusic();return pauseMenu(`🎵 মিউজিক ও পরিবেশের শব্দ: ${MUSIC_ON?"চালু":"বন্ধ"}`)}
+ if(k==="tut"){resumeGame();try{localStorage.removeItem("1111_tut_done")}catch(e){}TUT.steps=tutSteps();TUT.on=true;TUT.i=G&&G.M?6:0;tutShow();clearInterval(TUT.timer);TUT.timer=setInterval(tutTick,350);return}
  if(k==="gfx"){cycleGfx();return pauseMenu(`🎨 গ্রাফিক্স: ${GFXN[GFX]}${GFX==="high"?" (ছায়া চালু, ফোন একটু গরম হতে পারে)":GFX==="low"?" (হালকা, ব্যাটারি বাঁচে)":""}`)}
  if(k==="save"){saveMid();sOk();return pauseMenu("✔ সেভ হয়েছে ("+new Date().toLocaleTimeString()+")")}
  if(k==="endday")return askConfirm("আজকের দিন শেষ করবেন?","বাকি গ্রাহকরা আর আসবেন না। দিনের হিসাব দেখিয়ে গেম সেভ হবে।","Yes, end day",endDayNow,true)
@@ -1548,7 +1545,7 @@ function designClick(b){const d=ST.design,own=ST.designOwn;
  saveST();hub("design")}
 /* shoplifter + police */
 let COP=null;
-function copCall(){
+function copCall(){SFX.siren();
  if(!(G&&G.M)||G.phase==="over"||COP)return;
  const th=npcs.find(n=>n.thief&&(n.state==="shop"||n.state==="sneak"));
  COP={m:makeCust(),th,stage:"in"};COP.m.set(makeLook("police","#e8b994"));COP.m.grp.position.set(DOOR_OUT[0],COP.m.HOME.y,DOOR_OUT[1]);
@@ -1609,7 +1606,7 @@ const staffWage=id=>2000+rankOf(id)[1];
 const staffSec=id=>rankOf(id)[2];
 const rankName=id=>rankOf(id)[0];
 function staffXP(){if(!ST.staff.length)return;const id=pick(ST.staff),L=sLv(id);if(L.lv>=6)return;L.xp++;
- if(L.xp>=XP_NEXT[L.lv-1]){L.xp=0;L.lv++;flashHUD(`⭐ ${person(id).name} এখন ${rankName(id)}! বেতন ${yen(staffWage(id))}/দিন ・ প্রতি গ্রাহকে ${staffSec(id)} সে.`);sOk()}}
+ if(L.xp>=XP_NEXT[L.lv-1]){L.xp=0;L.lv++;SFX.levelup();flashHUD(`⭐ ${person(id).name} এখন ${rankName(id)}! বেতন ${yen(staffWage(id))}/দিন ・ প্রতি গ্রাহকে ${staffSec(id)} সে.`);sOk()}}
 function personLook(id,duty){const p=person(id),l=Object.assign({kind:id,skin:p.skin,tilt:-.25},p.look);
  if(duty)Object.assign(l,{top:"#1d3557",inner:"#1d3557",accent:"#f4c430",open:false,backpack:null,carry:null,tie:null,eyes:l.eyes});return l}
 function migrateStaff(st){const map={sato:"rafiq",suzuki:"rahima",takahashi:"kuddus"};st.staff=(st.staff||[]).map(id=>map[id]||id);
@@ -1642,7 +1639,7 @@ function nameSprite(name,mgr){const c=document.createElement("canvas");c.width=5
 let bnVoice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();bnVoice=v.find(x=>/^bn/i.test(x.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 function subtitle(t){const el=$("subt");el.textContent=t.replace(/<[^>]+>/g,"");el.hidden=false;el.classList.remove("in");void el.offsetWidth;el.classList.add("in");clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},Math.max(3500,t.length*90))}
-function speakBn(t,slot){subtitle(t);if(elSay(slot||"fy",t,1,true)){try{speechSynthesis.cancel()}catch(e){}return}try{speechSynthesis.cancel();if(!bnVoice){pickVoice()}const plain=t.replace(/<[^>]+>/g,"").replace(/৳/g,"টাকা ");const u=new SpeechSynthesisUtterance(plain);u.lang="bn-BD";if(bnVoice)u.voice=bnVoice;u.rate=.95;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
+function speakBn(t){subtitle(t);try{speechSynthesis.cancel();if(!bnVoice){pickVoice()}const plain=t.replace(/<[^>]+>/g,"").replace(/৳/g,"টাকা ");const u=new SpeechSynthesisUtterance(plain);u.lang="bn-BD";if(bnVoice)u.voice=bnVoice;u.rate=.95;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
 function mgrNeeds(){const R=roles(),need=[];let money=0;
  const daily=wages()+rentToday(),restock=openCats().reduce((a,c)=>a+Math.max(0,Math.max(12,Math.ceil(((ST.lastSold||{})[c]||0)*1.3)+6)-(ST.stock[c]||0))*CATS[c].cost/10,0);
  const want=Math.ceil((daily*2+restock)/1000)*1000,fund=ST.fund||0;
@@ -1657,7 +1654,7 @@ function talkMgr(){const R=roles();if(!R.mgr)return;if(G)G.talkMgr=true;const p=
  const hello="আসসালামু আলাইকুম বস। কেমন আছেন?";
  const show=(body,line)=>{el.innerHTML=`<div class="cf-card talk"><div class="tk-h"><span class="tk-av">👔</span><div><b>${p.name}</b><small>ম্যানেজার ・ ${rankName(R.mgr)} ・ ${ST.sname}</small></div></div>
   <div class="tk-say">“${line}”</div>${body||""}
-  <div class="tk-opts"><button class="big-btn" data-tk="report">📊 Shop Report</button><button class="big-btn" data-tk="sell">💰 Sell</button><button class="big-btn" data-tk="needs">🧾 Needs</button><button class="big-btn light" data-tk="close">Close</button></div></div>`;el.className="confirm talkmode";el.hidden=false;speakBn(line,"s:"+R.mgr)};
+  <div class="tk-opts"><button class="big-btn" data-tk="report">📊 Shop Report</button><button class="big-btn" data-tk="sell">💰 Sell</button><button class="big-btn" data-tk="needs">🧾 Needs</button><button class="big-btn light" data-tk="close">Close</button></div></div>`;el.className="confirm talkmode";el.hidden=false;speakBn(line)};
  el.onclick=e=>{const b=e.target.closest("[data-tk]");if(!b){if(e.target===el){el.hidden=true;try{speechSynthesis.cancel()}catch(x){}}return}const k=b.dataset.tk;sKey();
   if(k==="close"){el.hidden=true;try{speechSynthesis.cancel()}catch(x){}return}
   if(k==="report"){const h=(ST.shist||[]).slice(-7),last=h[h.length-1],tr=h.length>=2?h[h.length-1].profit-h[h.length-2].profit:0,out=outCats();
@@ -1819,6 +1816,49 @@ function askNewStoreMid(fromHub){const cheapest=Math.min(...LANDS.map(l=>l.price
 /* "are you sure?" dialog */
 function askConfirm(title,msg,yes,onYes,danger){const el=$("confirm");el.className="confirm";el.innerHTML=`<div class="cf-card"><h3>${title}</h3><p>${msg}</p><div class="opts two"><button class="big-btn ${danger?"":"green"}" id="cfYes">${yes}</button><button class="big-btn light" id="cfNo">Cancel</button></div></div>`;el.hidden=false;
  el.onclick=e=>{if(e.target.closest("#cfYes")){el.hidden=true;onYes()}else if(e.target.closest("#cfNo")||e.target===el){el.hidden=true;sKey()}};sKey()}
+/* ---------- first-time tutorial: points at the real buttons, waits for you to do each step ---------- */
+const TUT={on:false,i:0,timer:null,steps:null};
+const tutDone=()=>{try{return localStorage.getItem("1111_tut_done")==="1"}catch(e){return true}};
+const vis=sel=>{const e=document.querySelector(sel);return e&&e.offsetParent!==null&&!e.closest("[hidden]")?e:null};
+function tutSteps(){const PH=()=>G&&G.M&&G.phase;return [
+ {t:"👋 স্বাগতম, মালিক!",x:"এই ছোট টিউটোরিয়ালে দেখাব কীভাবে দোকান খুলবেন আর গ্রাহকের বিল করবেন। যেকোনো সময় <b>Skip</b> চাপতে পারেন।",next:true},
+ {sel:"[data-land=res],[data-land]",t:"১. জমি কিনুন",x:"প্রথমে দোকানের জমি। শুরুতে <b>আবাসিক এলাকা</b> সবচেয়ে ভালো। দামের বোতামে চাপুন।",done:()=>ST&&ST.land},
+ {sel:"[data-up=build]",t:"২. দোকান বানান",x:"এবার <b>দোকান নির্মাণ</b> কিনুন: কাউন্টার, ক্যাশ রেজিস্টার আর তাক তৈরি হবে।",done:()=>ST&&ST.up&&ST.up.build},
+ {sel:"[data-auto]",t:"৩. পণ্য কিনুন",x:"<b>Auto Restock</b> চাপলে দরকারমতো পণ্য কেনা হবে। নিজে কিনতে চাইলে নিচের <b>+১ / +৫ / +১০</b> বোতাম।",done:()=>ST&&Object.values(ST.stock||{}).some(v=>v>0)},
+ {sel:".htabs",t:"৪. ম্যানেজমেন্ট মেনু",x:"<b>Equip</b>: যন্ত্রপাতি ・ <b>Staff</b>: কর্মী নিয়োগ ・ <b>Design</b>: সাজসজ্জা ・ <b>Book/Report</b>: হিসাব। পরে ঘুরে দেখবেন।",next:true},
+ {sel:"[data-hub=open]",t:"৫. দোকান খুলুন!",x:"<b>☀️ Open Day Shift</b> চাপুন। গ্রাহক আসা শুরু হবে।",done:()=>G&&G.M&&G.story},
+ {sel:"#joy",t:"৬. হাঁটুন",x:"এই <b>বাম স্টিক</b> টেনে দোকানে হাঁটুন। স্ক্রিনের ডান দিকে আঙুল টেনে চারপাশ দেখুন।",next:true},
+ {sel:"#menuBtn",t:"☰ মেনু",x:"দিনের মাঝে স্টক কিনতে বা কিছু দেখতে এই <b>☰</b> চাপুন। খেলা থেমে থাকবে, ফিরলে যেখানে ছিলেন সেখানেই থাকবেন।",next:true},
+ {sel:"#act",t:"৭. রেজিস্টারে যান",x:"গ্রাহক লাইনে দাঁড়ালে <b>Go to Register</b> চাপুন (কাউন্টারের পেছনে)। একটু অপেক্ষা করুন, গ্রাহক আসছেন…",done:()=>G&&G.atReg,soft:true},
+ {coach:true,t:"৮. প্রথম বিল",done:()=>G&&G.idx>=1||DS&&DS.served>=1},
+ {t:"🎉 দারুণ! প্রথম বিল শেষ",x:"এভাবেই চলবে। মনে রাখুন:<br>🚬🍺 ২০ বছরের কম হলে বিক্রি নিষেধ, সন্দেহ হলে <b>ID Check</b><br>🚨 চোর পালালে <b>Police</b><br>🗣️ স্টাফ নিলে ম্যানেজারের সাথে <b>কথা বলুন</b><br>⏸ বিরতি নিতে <b>Pause</b>",next:true,last:true}]}
+const COACH={scan:["[data-do=total]","ঝুড়ির প্রতিটি পণ্যে <b>ট্যাপ করে স্ক্যান</b> করুন। সব স্ক্যান হলে <b>Total</b> চাপুন।",1],
+ bag:["#scrBody .opts","গ্রাহককে জিজ্ঞেস করুন <b>ব্যাগ লাগবে কি না</b>।"],
+ pay:["[data-act=takecash]","টাকা ট্রেতে আছে। <b>Take Cash</b> চাপুন বা <b>নীল ট্রেতে ট্যাপ</b> করুন। কার্ড/QR হলে সেই ট্যাব চাপুন।"],
+ drawer:["#drawerBox,.drawer","ড্রয়ার থেকে <b>ফেরতের নোট/কয়েন</b> বেছে নিন, তারপর <b>Give Change</b>। ফেরতের অঙ্ক ওপরে লেখা আছে।"]};
+function tutStart(force){if(!force&&tutDone())return;TUT.steps=tutSteps();TUT.on=true;TUT.i=0;tutShow();clearInterval(TUT.timer);TUT.timer=setInterval(tutTick,350)}
+function tutEnd(){TUT.on=false;clearInterval(TUT.timer);$("tut").hidden=true;$("tutHole").hidden=true;try{localStorage.setItem("1111_tut_done","1")}catch(e){}}
+function tutStep(){return TUT.steps&&TUT.steps[TUT.i]}
+function tutTick(){if(!TUT.on)return;const st=tutStep();if(!st)return tutEnd();
+ if(st.done&&st.done()){TUT.i++;sOk();return tutShow()}
+ tutPlace()}
+function tutShow(){const st=tutStep();if(!st)return tutEnd();const box=$("tut");
+ let txt=st.x||"";if(st.coach){const ph=G&&G.M&&G.phase,c=COACH[ph];txt=c?c[1]:"গ্রাহকের বিল চলছে… নির্দেশনা দেখুন।"}
+ box.innerHTML=`<div class="tt-h">${st.t}<span>${TUT.i+1}/${TUT.steps.length}</span></div><div class="tt-x">${txt}</div><div class="tt-b">${st.next?`<button class="tt-next" data-tut="next">${st.last?"শুরু করি! ✔":"Next ▶"}</button>`:""}<button class="tt-skip" data-tut="skip">Skip</button></div>`;
+ box.hidden=false;box.dataset.ph="";tutPlace()}
+function tutPlace(){const st=tutStep();if(!st)return;const box=$("tut"),hole=$("tutHole");
+ if(st.coach){const ph=G&&G.M&&G.phase;if(box.dataset.ph!==ph){box.dataset.ph=ph||"";const c=COACH[ph];box.querySelector(".tt-x").innerHTML=c?c[1]:"গ্রাহকের বিল চলছে…"}}
+ const sel=st.coach?(COACH[G&&G.M&&G.phase]||[])[0]:st.sel;const el=sel&&sel.split(",").map(vis).find(Boolean);
+ // hide while a centre popup (age, heat, tobacco, request) is open so it never covers those buttons
+ const busy=["agePop","warmPop","tobPop","reqPop","jobPop","confirm"].some(id=>{const e=$(id);return e&&!e.hidden});
+ if(busy){box.style.visibility="hidden";hole.hidden=true;return}box.style.visibility="";
+ if(el){const r=el.getBoundingClientRect(),pad=6;hole.hidden=false;Object.assign(hole.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px"});
+  const below=r.top<innerHeight*.5;box.style.top=below?Math.min(innerHeight-box.offsetHeight-8,r.bottom+14)+"px":Math.max(8,r.top-box.offsetHeight-14)+"px";box.classList.toggle("up",!below)}
+ else{hole.hidden=true;box.style.top=Math.max(8,innerHeight*.5-box.offsetHeight/2)+"px"}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tut]");if(!b)return;e.stopPropagation();sKey();
+ if(b.dataset.tut==="skip")return askConfirm("টিউটোরিয়াল বন্ধ করবেন?","পরে আবার দেখতে চাইলে Pause মেনু থেকে <b>📘 Tutorial</b> চাপুন।","Yes, skip",tutEnd);
+ if(b.dataset.tut==="next"){TUT.i++;tutShow()}},true);
+addEventListener("resize",()=>TUT.on&&tutPlace());
 /* ---------- loop ---------- */
 const tmpV=new THREE.Vector3();
 function place(el,v,dy){tmpV.copy(v).project(C);const w=V.clientWidth,h=V.clientHeight;if(tmpV.z>1){el.style.display="none";return}el.style.display="";let x=(tmpV.x+1)/2*w,y=(1-tmpV.y)/2*h-(dy||0);
@@ -1840,7 +1880,7 @@ function tick2(now){
   if(m!==c.mood){if(c.mood>=0&&m>c.mood)say(pick(LINES[m]));c.mood=m;Cust.mood(m)}
   const b=$("bar");b.style.width=(r*100)+"%";b.style.background=r>.6?"var(--ok)":r>.3?"var(--warn)":"var(--hot)";
   $("hT").textContent=c.t.toFixed(1)+"s";
-  const ms=G.microState;if(ms&&!ms.done&&!ms.taken){ms.left-=dt;if(ms.left<=0){ms.done=true;sChin();render()}}
+  const ms=G.microState;if(ms&&!ms.done&&!ms.taken){ms.left-=dt;if(ms.left<=0){ms.done=true;humOff();sChin();render()}}
   if(!G.atReg){callT-=dt;if(callT<=0){callT=4;say(pick(["শুনছেন?","বিল করবেন প্লিজ!","কেউ কি আছেন?"]))}}
   if(c.p<=0&&G.M.leave)leave();
  }else{$("bar").style.width="100%";$("bar").style.background="rgba(255,255,255,.35)"}
@@ -1995,7 +2035,7 @@ function intro(){if(LIVEHUB){LIVEHUB=false;PAUSED=false}
   <div class="sl-b">${sv&&sv.land?`<button class="big-btn green" data-slot="${n}" data-sa="cont">Continue</button>`:""}<button class="big-btn ${sv&&sv.land?"light":""}" data-slot="${n}" data-sa="new">${sv&&sv.land?"New Game":"Start New"}</button>${sv?`<button class="big-btn light del" data-slot="${n}" data-sa="del">Delete</button>`:""}</div></div>`}).join("")}</div>
  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800">ক্যাশ প্র্যাকটিস মোড (দোকানে সব সরঞ্জাম আছে)</summary><div class="btns" style="margin-top:8px">${modeBtns()}</div></details>
  <ol><li><b>দোকানে স্বাধীনভাবে হাঁটুন</b>: বাম স্টিকে চলুন, ডানে টেনে চারপাশ দেখুন (PC-তে WASD)</li><li>গ্রাহক লাইনে দাঁড়ালে কাউন্টারের পেছনে গিয়ে "Go to Register" চাপুন</li><li>বয়স যাচাই, খাবার গরম করা আর সিগারেট বিক্রির সিদ্ধান্ত আপনার</li></ol>
- <div class="btns" style="margin-top:10px"><button class="big-btn light" id="voiceBtn">🔊 Voice (ElevenLabs)${EL.key?" ✔":""}</button><button class="big-btn light" id="gfxBtn">🎨 Graphics: ${GFXN[GFX]}</button></div>
+ <div class="btns" style="margin-top:10px"><button class="big-btn light" id="gfxBtn">🎨 Graphics: ${GFXN[GFX]}</button></div>
  <div class="hint">শব্দ বাজবে</div>`;
  $("ov").hidden=false;
 }
@@ -2023,7 +2063,7 @@ applyGfx();render();intro();requestAnimationFrame(tick);
  const walk=r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix)};
  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")fix(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType===3)fix(n);else if(n.nodeType===1)walk(n)})}}).observe(document.body,{subtree:true,childList:true,characterData:true});
  walk(document.body)})();
-document.addEventListener("click",e=>{if(e.target.closest("#voiceBtn"))voicePanel();const gb=e.target.closest("#gfxBtn");if(gb){cycleGfx();gb.textContent="🎨 Graphics: "+GFXN[GFX]}});
+document.addEventListener("click",e=>{const gb=e.target.closest("#gfxBtn");if(gb){cycleGfx();gb.textContent="🎨 Graphics: "+GFXN[GFX]}});
 function cycleGfx(){GFX={low:"medium",medium:"high",high:"low"}[GFX];try{localStorage.setItem("1111_gfx",GFX)}catch(e){}applyGfx();sKey()}
 document.addEventListener("click",e=>{if(!e.target.closest("#logoTap"))return;const now=performance.now();logoTaps=now-logoT<900?logoTaps+1:1;logoT=now;if(logoTaps>=7){logoTaps=0;creatorPanel()}});
 const clk=()=>{const d=new Date();$("clock").textContent=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};clk();setInterval(clk,10000);
